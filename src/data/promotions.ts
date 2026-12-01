@@ -1,6 +1,5 @@
 /**
- * 统一商业推广与上下文导流配置
- * 所有页面通过本文件读取主推品牌与转化文案，避免在模板中硬编码品牌名称与推广链接。
+ * 统一商业推广与上下文导流配置（已接入 6 大真实主推品牌排序）
  */
 
 export interface PromoSlotConfig {
@@ -14,8 +13,8 @@ export interface PromoSlotConfig {
 }
 
 export const PROMOTION_CONFIG = {
-  primaryBrandId: 'demo-brand-alpha',
-  secondaryBrandIds: ['demo-brand-beta', 'demo-brand-gamma'],
+  primaryBrandId: 'guangnianti',
+  secondaryBrandIds: ['jilianyun', 'kuaili', 'sujie', 'bianyuan', 'kexinyun'],
   disclosureUrl: '/affiliate-disclosure/',
   affiliateRel: 'nofollow sponsored noopener',
 };
@@ -23,50 +22,50 @@ export const PROMOTION_CONFIG = {
 export const PROMOTION_SLOTS: Record<string, PromoSlotConfig> = {
   guide: {
     badge: '下一步建议',
-    title: '客户端装好了？接下来完成订阅导入与节点选择',
+    title: '客户端装好了？挑一份靠谱的 Clash 订阅马上跑通',
     description:
-      'Clash 客户端本身不内置节点。查看订阅导入教程，或在品牌数据库中按月付、年付、不限时筛选支持 Clash 的服务商。',
-    primaryLabel: '查看订阅导入教程',
-    primaryHref: '/subscription/import/',
-    secondaryLabel: '浏览 Clash 机场推荐',
-    secondaryHref: '/recommend/',
+      'Clash 客户端本身不带节点。综合流量单价与月付门槛，推荐先看排名第 1 的光年梯（¥18/120GB，码 GNT80）与第 2 的极连云（¥18/100GB，码 JLY888），先月付试错最稳妥。',
+    primaryLabel: '查看 2026 机场排行榜',
+    primaryHref: '/recommend/',
+    secondaryLabel: '查看订阅导入教程',
+    secondaryHref: '/subscription/import/',
   },
   subscription: {
     badge: '订阅配套选型',
-    title: '挑选原生支持 Clash / Mihomo 订阅的机场服务',
+    title: '6 家支持 Clash / Mihomo 原生订阅的实测整理榜单',
     description:
-      '建议新手优先选择支持月付、提供标准 Clash 订阅链接的服务商。使用套餐价格计算器先算清每 100GB 成本再决定。',
-    primaryLabel: '进入机场推荐中心',
-    primaryHref: '/recommend/',
-    secondaryLabel: '打开套餐对比与计算器',
-    secondaryHref: '/compare/',
+      '从 ¥15/50GB 的轻量入门到 ¥18/120GB 的高性价比主力，附带站长核验的专属优惠码与每 100GB 单价对比，按需挑一家月付测试。',
+    primaryLabel: '对比 6 家套餐与优惠码',
+    primaryHref: '/compare/',
+    secondaryLabel: '浏览全部品牌档案',
+    secondaryHref: '/brands/',
   },
   troubleshooting: {
-    badge: '稳定性建议',
-    title: '经常遇到订阅更新失败或晚高峰大面积超时？',
+    badge: '防失联建议',
+    title: '经常遇到晚高峰超时或订阅维护？给 Clash 加一份备用订阅',
     description:
-      '排除本地系统时间、端口冲突与 DNS 设置后，若节点仍频繁失联，建议准备一份不限时按量订阅作为防失联备用。',
-    primaryLabel: '查看不限时备用方案',
-    primaryHref: '/recommend/pay-as-you-go/',
-    secondaryLabel: '对比稳定性评估维度',
-    secondaryHref: '/recommend/stability/',
+      '老玩家通常会在 Clash 里保存两套配置：一套大流量主力（如光年梯 / 极连云），再配一套 15 元轻量备线（如快狸 / 速界 / 可信云），主力维护时 3 秒一键切换。',
+    primaryLabel: '查看 6 大机场排名与优缺点',
+    primaryHref: '/brands/',
+    secondaryLabel: '打开流量成本计算器',
+    secondaryHref: '/compare/',
   },
   wiki: {
     badge: '知识落地',
-    title: '看懂了协议与线路概念，如何在实际配置中用起来？',
+    title: '看懂了协议与线路概念，如何在实际套餐里做选择？',
     description:
-      '回到 Clash 配置专题学习 YAML 规则与 DNS 优化，或在品牌数据库中查看不同线路类型的实际套餐差异。',
-    primaryLabel: '查看 YAML 与 DNS 配置',
-    primaryHref: '/config/',
-    secondaryLabel: '查看机场品牌数据库',
-    secondaryHref: '/brands/',
+      '结合自身宽带与月度流量算清账，在品牌数据库中对比 6 家热门 Clash 机场的折前单价、优惠码与真实定位差异。',
+    primaryLabel: '查看 6 家深度测评排名',
+    primaryHref: '/reviews/',
+    secondaryLabel: '打开套餐对比计算器',
+    secondaryHref: '/compare/',
   },
   recommend: {
     badge: '理性决策工具',
-    title: '先算流量成本，再选计费周期',
+    title: '拿不准 50GB、60GB、100GB 还是 120GB 够不够用？',
     description:
-      '不确定选月付、年付还是不限时？打开套餐横向对比与流量成本计算器，按每月真实使用量测算预算。',
-    primaryLabel: '使用套餐成本计算器',
+      '先用流量估算器算一下你每个月真实消耗多少 GB，再对照 6 家折前价格与专属优惠码做决定，不花一分冤枉钱。',
+    primaryLabel: '打开流量与套餐对比计算器',
     primaryHref: '/compare/',
     secondaryLabel: '阅读推广披露声明',
     secondaryHref: '/affiliate-disclosure/',

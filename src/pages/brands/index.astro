@@ -1,13 +1,15 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Breadcrumb from '@components/Breadcrumb.astro';
-import { BRANDS, hasRealBrandData } from '@data/brands/brands';
+import { getSortedBrands, hasRealBrandData } from '@data/brands/brands';
+import { PROMOTION_CONFIG } from '@data/promotions';
 import { buildBreadcrumbSchema } from '@utils/schema';
 
 const breadcrumbs = [
   { name: '首页', href: '/' },
   { name: '品牌数据库', href: '/brands/' },
 ];
+const brands = getSortedBrands();
 const realData = hasRealBrandData();
 ---
 
@@ -39,33 +41,41 @@ const realData = hasRealBrandData();
     </div>
 
     <div class="grid grid-3" id="brand-list">
-      {BRANDS.map((brand) => (
-        <article
-          class="card card-interactive brand-card-item"
-          data-search={`${brand.name} ${brand.englishName} ${brand.lineType} ${brand.scenarios.join(' ')}`.toLowerCase()}
-        >
-          <div style="display:flex;align-items:center;gap:0.8rem;margin-bottom:0.8rem;">
-            <div style={`width:44px;height:44px;border-radius:11px;background:${brand.logoColor};color:#fff;font-weight:800;font-size:1.15rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;`}>
-              {brand.logoText}
+      {brands.map((brand) => {
+        const plan = brand.plans[0];
+        return (
+          <article
+            class="card card-interactive brand-card-item"
+            data-search={`${brand.name} ${brand.englishName} ${brand.lineType} ${brand.couponCode ?? ''} ${brand.scenarios.join(' ')}`.toLowerCase()}
+          >
+            <div style="display:flex;align-items:center;gap:0.8rem;margin-bottom:0.8rem;">
+              <div style={`width:44px;height:44px;border-radius:11px;background:${brand.logoColor};color:#fff;font-weight:800;font-size:1.15rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;`}>
+                #{brand.rank}
+              </div>
+              <div>
+                <h2 class="card-title" style="margin:0;">{brand.name}</h2>
+                <div style="display:flex;gap:0.35rem;flex-wrap:wrap;margin-top:0.2rem;">
+                  <span class="badge badge-blue">折前 ¥{plan?.priceCny}/月 · {plan?.trafficGb}G</span>
+                  {brand.couponCode && <span class="badge badge-emerald">码：{brand.couponCode}</span>}
+                </div>
+              </div>
             </div>
-            <div>
-              <h2 class="card-title" style="margin:0;">{brand.name}</h2>
-              <span class="badge badge-amber">{brand.dataStatusLabel}</span>
+            <p class="card-desc" style="margin-bottom:0.85rem;">{brand.tagline}</p>
+            <ul style="list-style:none;padding:0;margin:0 0 1rem;font-size:0.84rem;color:var(--text-secondary);display:grid;gap:0.35rem;">
+              <li><strong>排名位置：</strong>综合第 {brand.rank} 名</li>
+              <li><strong>折前每 100GB：</strong>约 ¥{plan ? ((plan.priceCny / plan.trafficGb) * 100).toFixed(2) : '-'}</li>
+              <li><strong>数据状态：</strong>{brand.dataStatusLabel}（{brand.updatedAt}）</li>
+            </ul>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <a href={`/reviews/${brand.slug}/`} class="btn btn-primary btn-sm" style="flex:1;">5000 字测评</a>
+              <a href={`/brands/${brand.slug}/`} class="btn btn-secondary btn-sm">档案</a>
+              {brand.affiliateUrl && (
+                <a href={brand.affiliateUrl} target="_blank" rel={PROMOTION_CONFIG.affiliateRel} class="btn btn-secondary btn-sm">官网 ↗</a>
+              )}
             </div>
-          </div>
-          <p class="card-desc" style="margin-bottom:0.85rem;">{brand.tagline}</p>
-          <ul style="list-style:none;padding:0;margin:0 0 1rem;font-size:0.84rem;color:var(--text-secondary);display:grid;gap:0.35rem;">
-            <li><strong>线路类型：</strong>{brand.lineType}</li>
-            <li><strong>支持协议：</strong>{brand.protocols.join(' / ')}</li>
-            <li><strong>套餐数量：</strong>{brand.plans.length} 个周期方案</li>
-            <li><strong>更新时间：</strong>{brand.updatedAt}</li>
-          </ul>
-          <div style="display:flex;gap:0.5rem;">
-            <a href={`/brands/${brand.slug}/`} class="btn btn-primary btn-sm" style="flex:1;">完整档案</a>
-            <a href={`/reviews/${brand.slug}/`} class="btn btn-secondary btn-sm">评测对比</a>
-          </div>
-        </article>
-      ))}
+          </article>
+        );
+      })}
     </div>
   </div>
 </BaseLayout>

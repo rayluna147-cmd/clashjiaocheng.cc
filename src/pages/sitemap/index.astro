@@ -60,7 +60,8 @@ const sections = [
       { label: '套餐价格对比与计算器', href: '/compare/' },
       { label: '品牌评测中心', href: '/reviews/' },
       ...recommend.map((e) => ({ label: e.data.title, href: `/recommend/${e.id}/` })),
-      ...BRANDS.map((b) => ({ label: `${b.name} 档案`, href: `/brands/${b.slug}/` })),
+      ...BRANDS.map((b) => ({ label: `#${b.rank} ${b.name} 品牌档案`, href: `/brands/${b.slug}/` })),
+      ...BRANDS.map((b) => ({ label: `#${b.rank} ${b.name} 5000 字深度测评`, href: `/reviews/${b.slug}/` })),
     ],
   },
 ];

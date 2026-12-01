@@ -1,8 +1,11 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Breadcrumb from '@components/Breadcrumb.astro';
-import { BRANDS } from '@data/brands/brands';
+import { getSortedBrands } from '@data/brands/brands';
+import { PROMOTION_CONFIG } from '@data/promotions';
 import { buildBreadcrumbSchema } from '@utils/schema';
+
+const brands = getSortedBrands();
 
 const breadcrumbs = [
   { name: '首页', href: '/' },
@@ -11,30 +14,72 @@ const breadcrumbs = [
 ---
 
 <BaseLayout
-  title="机场品牌评测中心｜统一维度的线路、套餐与适用人群评测"
-  description="通过统一透明的评估框架，汇总各个支持 Clash 的机场品牌深度评测、优缺点与消费建议。"
-  keywords={['机场品牌评测', '机场评测', 'Clash 机场评测']}
+  title="2026 Clash 机场深度测评排行榜｜光年梯、极连云、快狸、速界、边缘节点、可信云"
+  description="按真实折前价格、月流量额度、每 100GB 单价与入门门槛全面测评 6 家支持 Clash 的机场品牌，透明讲清第 1 至第 6 名排名依据与优惠码。"
+  keywords={['机场品牌评测', '光年梯评测', '极连云评测', '快狸评测', '速界评测', '边缘节点评测', '可信云评测']}
   schemas={[buildBreadcrumbSchema(breadcrumbs)]}
 >
   <div class="container section-sm" data-pagefind-body>
     <Breadcrumb items={breadcrumbs} />
-    <span class="section-eyebrow">Independent Reviews</span>
-    <h1 class="section-title" style="font-size:clamp(1.75rem,3vw,2.4rem);">机场品牌深度评测中心</h1>
-    <p class="section-desc" style="margin-bottom:2rem;">
-      所有评测均严格区分数据来源（本站观察 / 品牌资料 / 演示模板），同时呈现优点与限制条件。
+    <span class="section-eyebrow">2026 Ranked Reviews</span>
+    <h1 class="section-title" style="font-size:clamp(1.75rem,3vw,2.4rem);">6 大 Clash 机场深度测评与排名榜</h1>
+    <p class="section-desc" style="margin-bottom:1.5rem;">
+      从第 1 名光年梯到第 6 名可信云，每篇深度测评都讲清楚真实优缺点、为什么排在这个位置，以及什么人最适合入手。
     </p>
 
-    <div class="grid grid-3">
-      {BRANDS.map((b) => (
-        <a href={`/reviews/${b.slug}/`} class="card card-interactive">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;">
-            <span class="badge badge-amber">{b.dataStatusLabel}</span>
-            <span style="font-size:0.8rem;color:var(--text-muted);">{b.updatedAt}</span>
-          </div>
-          <h2 class="card-title">{b.name} 评测档案</h2>
-          <p class="card-desc">{b.reviewSummary}</p>
-        </a>
-      ))}
+    <div class="callout callout-disclosure" style="margin-bottom:2rem;">
+      <p class="callout-title">📢 排名依据与推广披露</p>
+      <p style="margin:0;">
+        本次排名综合考量了<strong>折前每 100GB 单位流量成本、月付起步门槛、主力流量宽裕度与实用定位差异</strong>。本站与以下品牌存在合作推广关系（所有外链已标注 <code>nofollow sponsored</code>），不增加你的购入成本，结账输入对应优惠码可享专属折扣。
+      </p>
+    </div>
+
+    <div style="display:grid;gap:1.25rem;">
+      {brands.map((b) => {
+        const plan = b.plans[0];
+        const unit = plan ? ((plan.priceCny / plan.trafficGb) * 100).toFixed(2) : '-';
+        return (
+          <article class="card card-interactive review-rank-card">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:1rem;">
+              <div style="display:flex;gap:1rem;align-items:center;">
+                <div class="rank-medal" style={`background:${b.logoColor}`}>#{b.rank}</div>
+                <div>
+                  <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;">
+                    <h2 style="margin:0;font-size:1.3rem;">{b.name}</h2>
+                    <span class="badge badge-blue">折前 ¥{plan?.priceCny}/月 · {plan?.trafficGb}GB</span>
+                    <span class="badge badge-cyan">原价约 ¥{unit}/100GB</span>
+                    {b.couponCode && <span class="badge badge-emerald">优惠码：{b.couponCode}</span>}
+                  </div>
+                  <p style="margin:0.45rem 0 0;color:var(--text-secondary);font-size:0.93rem;">{b.rankReason}</p>
+                </div>
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;flex-shrink:0;">
+                <a href={`/reviews/${b.slug}/`} class="btn btn-primary btn-sm">阅读 5000 字深度测评</a>
+                {b.affiliateUrl && (
+                  <a href={b.affiliateUrl} target="_blank" rel={PROMOTION_CONFIG.affiliateRel} class="btn btn-secondary btn-sm">
+                    直达官网 ↗
+                  </a>
+                )}
+              </div>
+            </div>
+          </article>
+        );
+      })}
     </div>
   </div>
 </BaseLayout>
+
+<style>
+  .rank-medal {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    color: #fff;
+    font-weight: 800;
+    font-size: 1.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+</style>

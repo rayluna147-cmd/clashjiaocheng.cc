@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Breadcrumb from '@components/Breadcrumb.astro';
-import { BRANDS, hasRealBrandData } from '@data/brands/brands';
+import { getSortedBrands } from '@data/brands/brands';
+import { PROMOTION_CONFIG } from '@data/promotions';
 import { buildBreadcrumbSchema } from '@utils/schema';
 
 const breadcrumbs = [
@@ -9,41 +10,33 @@ const breadcrumbs = [
   { name: '套餐对比与计算器', href: '/compare/' },
 ];
 
-const allPlans = BRANDS.flatMap((brand) =>
+const allPlans = getSortedBrands().flatMap((brand) =>
   brand.plans.map((plan) => ({
     brand,
     plan,
     unit100Gb: Number(((plan.priceCny / plan.trafficGb) * 100).toFixed(2)),
   }))
 );
-const realData = hasRealBrandData();
 ---
 
 <BaseLayout
-  title="机场套餐价格对比与流量成本计算器｜月付/年付/不限时"
-  description="按月付、年付、一次性不限时筛选对比支持 Clash 的机场套餐价格与每 100GB 成本，内置个人月均流量需求计算器。"
-  keywords={['机场套餐对比', '流量计算器', '性价比机场对比', '月付年付对比']}
+  title="6 大 Clash 机场套餐价格对比与流量成本计算器｜光年梯/极连云/快狸/速界/边缘节点/可信云"
+  description="横向对比光年梯、极连云、快狸、速界、边缘节点与可信云的折前月付价格、每月流量、每 100GB 单价与专属优惠码，内置个人月均流量需求计算器。"
+  keywords={['机场套餐对比', '流量计算器', '光年梯优惠码', '极连云优惠码', '性价比机场对比']}
   schemas={[buildBreadcrumbSchema(breadcrumbs)]}
 >
   <div class="container section-sm" data-pagefind-body>
     <Breadcrumb items={breadcrumbs} />
     <span class="section-eyebrow">Interactive Decision Tools</span>
-    <h1 class="section-title" style="font-size:clamp(1.75rem,3vw,2.4rem);">机场套餐横向对比与流量成本计算器</h1>
+    <h1 class="section-title" style="font-size:clamp(1.75rem,3vw,2.4rem);">6 大机场套餐横向对比与流量成本计算器</h1>
     <p class="section-desc" style="margin-bottom:1.5rem;">
-      先估算你每月的真实流量消耗，再按计费周期筛选每 100GB 折合单价，理性避开过度消费或流量焦虑。
+      先估算你每月的真实流量消耗，再对照 6 家折前价格、每 100GB 单价与专属优惠码选出最合适的一家。
     </p>
-
-    {!realData && (
-      <div class="callout callout-disclosure">
-        <p class="callout-title">📌 当前表格为演示数据口径</p>
-        <p style="margin:0;">演示价格仅用于展示筛选与每 100GB 单价计算逻辑，接入真实品牌资料后自动切换为正式报价。</p>
-      </div>
-    )}
 
     <!-- 交互式流量需求计算器 -->
     <section class="card calc-card" style="margin-bottom:2rem;">
       <h2 style="margin:0 0 0.5rem;font-size:1.25rem;">🧮 个人每月流量需求估算器</h2>
-      <p class="card-desc" style="margin-bottom:1.25rem;">拖动滑块匹配你的日常习惯，实时计算月均建议流量与最合适的计费周期。</p>
+      <p class="card-desc" style="margin-bottom:1.25rem;">拖动滑块匹配你的日常习惯，实时匹配 50GB / 60GB / 100GB / 120GB 档位建议。</p>
 
       <div class="calc-grid">
         <div class="calc-inputs">
@@ -65,49 +58,50 @@ const realData = hasRealBrandData();
           <span class="badge badge-emerald">实时测算结果</span>
           <div class="calc-big"><span id="out-gb">125</span> <small>GB / 月</small></div>
           <p id="out-advice" style="margin:0.5rem 0 0;font-size:0.9rem;color:var(--text-secondary);">
-            属于标准日常主力用量，建议优先选择 150GB–200GB 的月付套餐实测 1 个月。
+            属于标准主力用量，建议优先看排名第 1 的光年梯（120GB，码 GNT80）或第 2 的极连云（100GB，码 JLY888）。
           </p>
         </div>
       </div>
     </section>
 
-    <!-- 套餐筛选与对比表 -->
+    <!-- 6 大品牌排名横向对比表 -->
     <section>
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem;">
-        <h2 style="margin:0;font-size:1.3rem;">全周期套餐横向对比表</h2>
-        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;" role="group" aria-label="按计费周期筛选">
-          <button type="button" class="btn btn-sm btn-primary cycle-btn" data-cycle="all">全部周期</button>
-          <button type="button" class="btn btn-sm btn-secondary cycle-btn" data-cycle="monthly">月付</button>
-          <button type="button" class="btn btn-sm btn-secondary cycle-btn" data-cycle="yearly">年付</button>
-          <button type="button" class="btn btn-sm btn-secondary cycle-btn" data-cycle="pay-as-you-go">一次性不限时</button>
-        </div>
+        <h2 style="margin:0;font-size:1.3rem;">6 大 Clash 机场基础月付套餐横向对比表（按排名 1→6）</h2>
+        <span style="font-size:0.84rem;color:var(--text-muted);">以下为折前公开标价，结账输入优惠码享专属折扣</span>
       </div>
 
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>品牌</th>
-              <th>数据状态</th>
-              <th>套餐名称</th>
-              <th>周期</th>
-              <th>价格</th>
-              <th>流量额度</th>
-              <th>每 100GB 单价</th>
-              <th>操作</th>
+              <th>排名</th>
+              <th>品牌名称</th>
+              <th>折前月付价</th>
+              <th>每月流量</th>
+              <th>折前每 100GB</th>
+              <th>专属优惠码</th>
+              <th>深度测评</th>
+              <th>直达注册</th>
             </tr>
           </thead>
-          <tbody id="compare-tbody">
+          <tbody>
             {allPlans.map(({ brand, plan, unit100Gb }) => (
-              <tr data-cycle={plan.cycle}>
-                <td><strong>{brand.name}</strong></td>
-                <td><span class="badge badge-amber">{brand.dataStatusLabel}</span></td>
-                <td>{plan.name}</td>
-                <td><span class="badge badge-blue">{plan.cycleLabel}</span></td>
-                <td><strong>¥{plan.priceCny}</strong></td>
+              <tr>
+                <td><span class="badge badge-blue">#{brand.rank}</span></td>
+                <td><a href={`/brands/${brand.slug}/`}><strong>{brand.name}</strong></a></td>
+                <td><strong>¥{plan.priceCny} / 月</strong></td>
                 <td>{plan.trafficGb} GB</td>
                 <td>约 ¥{unit100Gb}</td>
-                <td><a href={`/brands/${brand.slug}/`} class="btn btn-secondary btn-sm">详情 →</a></td>
+                <td><code style="font-weight:700;color:var(--brand-primary);">{brand.couponCode}</code></td>
+                <td><a href={`/reviews/${brand.slug}/`}>查看测评 →</a></td>
+                <td>
+                  {brand.affiliateUrl && (
+                    <a href={brand.affiliateUrl} target="_blank" rel={PROMOTION_CONFIG.affiliateRel} class="btn btn-primary btn-sm">
+                      官网注册 ↗
+                    </a>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -182,39 +176,20 @@ const realData = hasRealBrandData();
       if (vWeb) vWeb.textContent = String(w);
       if (vVid) vVid.textContent = String(v);
       if (vDl) vDl.textContent = String(d);
-      // Rough practical estimation: web ~0.25GB/h, HD/4K video ~2.5GB/h, 30 days
       const total = Math.round(w * 0.25 * 30 + v * 2.5 * 30 + d);
       if (outGb) outGb.textContent = String(total);
       if (outAdvice) {
-        if (total <= 30) {
-          outAdvice.textContent = '属于轻度低频用量，非常适合购买「一次性不限时按量套餐」，省去每月清零浪费。';
-        } else if (total <= 180) {
-          outAdvice.textContent = '属于标准主力用量，建议优先选择 150GB–250GB 的月付套餐先实测晚高峰稳定性。';
+        if (total <= 55) {
+          outAdvice.textContent = '属于轻度低频用量，15 元档的快狸（50G，码 kl888）、速界（50G，码 sujie888）或可信云（60G，码 kxy80）就能轻松覆盖。';
+        } else if (total <= 125) {
+          outAdvice.textContent = '属于标准主力用量，首推第 1 名光年梯（¥18/120G，码 GNT80）或第 2 名极连云（¥18/100G，码 JLY888），预算充裕也可测试边缘节点（¥25/100G，码 xk808）。';
         } else {
-          outAdvice.textContent = '属于重度大流量需求，建议关注 300GB+ 大流量月付/年付套餐，并留意节点倍率规则。';
+          outAdvice.textContent = '属于重度大流量需求，基础月付建议直接从光年梯 120G 起步并在官网查看更高流量档位，同时开启 Clash 规则模式省流量。';
         }
       }
     }
 
     [inWeb, inVid, inDl].forEach((el) => el && el.addEventListener('input', recalc));
     recalc();
-
-    // Cycle filter
-    const btns = document.querySelectorAll('.cycle-btn');
-    const rows = document.querySelectorAll('#compare-tbody tr');
-    btns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const c = btn.getAttribute('data-cycle');
-        btns.forEach((b) => {
-          b.classList.remove('btn-primary');
-          b.classList.add('btn-secondary');
-        });
-        btn.classList.remove('btn-secondary');
-        btn.classList.add('btn-primary');
-        rows.forEach((r) => {
-          r.style.display = c === 'all' || r.getAttribute('data-cycle') === c ? '' : 'none';
-        });
-      });
-    });
   })();
 </script>

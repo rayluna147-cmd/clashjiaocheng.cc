@@ -4,7 +4,8 @@ import BaseLayout from '@layouts/BaseLayout.astro';
 import { SITE } from '@data/site';
 import { LEARNING_PATH } from '@data/navigation';
 import { CLIENTS } from '@data/clients/clients';
-import { BRANDS, getPlansByCycle, hasRealBrandData } from '@data/brands/brands';
+import { getSortedBrands, hasRealBrandData } from '@data/brands/brands';
+import { PROMOTION_CONFIG } from '@data/promotions';
 import { buildWebSiteSchema } from '@utils/schema';
 
 const guides = (await getCollection('guides', ({ data }) => !data.draft)).sort(
@@ -23,9 +24,7 @@ const wiki = (await getCollection('wiki', ({ data }) => !data.draft)).sort(
   (a, b) => a.data.order - b.data.order
 );
 
-const monthlyPlans = getPlansByCycle('monthly');
-const yearlyPlans = getPlansByCycle('yearly');
-const paygPlans = getPlansByCycle('pay-as-you-go');
+const sortedBrands = getSortedBrands();
 const realBrandsLoaded = hasRealBrandData();
 
 const hotQueries = [
@@ -269,124 +268,97 @@ const platforms = [
       )}
 
       <div class="grid grid-3">
-        {BRANDS.map((brand) => (
-          <div class="card card-interactive brand-card">
-            <div class="brand-card-top">
-              <div class="brand-avatar" style={`background:${brand.logoColor}`}>{brand.logoText}</div>
-              <div>
-                <h3 class="card-title" style="margin:0;">{brand.name}</h3>
-                <span class="badge badge-amber" style="margin-top:0.25rem;">{brand.dataStatusLabel}</span>
+        {sortedBrands.map((brand) => {
+          const plan = brand.plans[0];
+          const unit = plan ? ((plan.priceCny / plan.trafficGb) * 100).toFixed(2) : '-';
+          return (
+            <div class="card card-interactive brand-card">
+              <div class="brand-card-top">
+                <div class="brand-avatar" style={`background:${brand.logoColor}`}>#{brand.rank}</div>
+                <div>
+                  <h3 class="card-title" style="margin:0;">{brand.name}</h3>
+                  <div style="display:flex;gap:0.35rem;flex-wrap:wrap;margin-top:0.25rem;">
+                    <span class="badge badge-blue">折前 ¥{plan?.priceCny}/月 · {plan?.trafficGb}G</span>
+                    {brand.couponCode && <span class="badge badge-emerald">码：{brand.couponCode}</span>}
+                  </div>
+                </div>
+              </div>
+              <p class="card-desc" style="margin:0.85rem 0;">{brand.tagline}</p>
+              <div class="brand-meta-line">
+                <span>原价折合约 ¥{unit}/100GB</span>
+              </div>
+              <div class="brand-tags">
+                {brand.scenarios.map((s) => (
+                  <span class="badge badge-neutral">{s}</span>
+                ))}
+              </div>
+              <div class="brand-card-actions">
+                <a href={`/reviews/${brand.slug}/`} class="btn btn-primary btn-sm" style="flex:1;">深度测评</a>
+                {brand.affiliateUrl ? (
+                  <a href={brand.affiliateUrl} target="_blank" rel={PROMOTION_CONFIG.affiliateRel} class="btn btn-secondary btn-sm">
+                    直达官网 ↗
+                  </a>
+                ) : (
+                  <a href={`/brands/${brand.slug}/`} class="btn btn-secondary btn-sm">品牌档案</a>
+                )}
               </div>
             </div>
-            <p class="card-desc" style="margin:0.85rem 0;">{brand.tagline}</p>
-            <div class="brand-meta-line">
-              <span>线路：{brand.lineType}</span>
-            </div>
-            <div class="brand-tags">
-              {brand.scenarios.map((s) => (
-                <span class="badge badge-neutral">{s}</span>
-              ))}
-            </div>
-            <div class="brand-card-actions">
-              <a href={`/brands/${brand.slug}/`} class="btn btn-primary btn-sm" style="flex:1;">查看品牌档案</a>
-              <a href={`/reviews/${brand.slug}/`} class="btn btn-secondary btn-sm">深度评测</a>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   </section>
 
-  <!-- 第六屏：三列套餐价格排行榜（月付 / 年付 / 一次性不限时） -->
+  <!-- 第六屏：6 大机场基础月付套餐横向速览 -->
   <section class="section">
     <div class="container">
       <div class="section-header">
         <div>
-          <span class="section-eyebrow">Plan Comparison</span>
-          <h2 class="section-title">按计费周期分类的套餐价格参考</h2>
-          <p class="section-desc">月付适合新手试错、年付折合单价更低、一次性不限时适合低频与防失联备用。</p>
+          <span class="section-eyebrow">2026 Plan Ranking</span>
+          <h2 class="section-title">6 大 Clash 机场基础月付排名与优惠码速查</h2>
+          <p class="section-desc">按综合推荐顺序（第 1 名光年梯 → 第 6 名可信云）一目了然对比折前价格、每月流量与每 100GB 单价。</p>
         </div>
-        <a href="/compare/" class="btn btn-secondary btn-sm">打开完整计算器 →</a>
+        <a href="/compare/" class="btn btn-secondary btn-sm">打开流量需求计算器 →</a>
       </div>
 
-      <div class="grid grid-3">
-        <!-- 月付 -->
-        <div class="card plan-col">
-          <div class="plan-col-head">
-            <span class="badge badge-blue">新手推荐</span>
-            <h3>月付套餐</h3>
-            <p>低风险验证晚高峰稳定性</p>
-          </div>
-          <ul class="plan-list">
-            {monthlyPlans.map(({ brand, plan, pricePer100Gb }) => (
-              <li>
-                <a href={`/brands/${brand.slug}/`}>
-                  <div>
-                    <strong>{brand.name}</strong>
-                    <small>{plan.name} · {plan.trafficGb}GB</small>
-                  </div>
-                  <div class="plan-price">
-                    <span>¥{plan.priceCny}/月</span>
-                    <small>约 ¥{pricePer100Gb}/100GB</small>
-                  </div>
-                </a>
-              </li>
-            ))}
-          </ul>
-          <a href="/recommend/monthly/" class="plan-col-footer">阅读月付选型指南 →</a>
-        </div>
-
-        <!-- 年付 -->
-        <div class="card plan-col">
-          <div class="plan-col-head">
-            <span class="badge badge-cyan">长期主力</span>
-            <h3>年付套餐</h3>
-            <p>实测满意后的高性价比周期</p>
-          </div>
-          <ul class="plan-list">
-            {yearlyPlans.map(({ brand, plan }) => (
-              <li>
-                <a href={`/brands/${brand.slug}/`}>
-                  <div>
-                    <strong>{brand.name}</strong>
-                    <small>{plan.name} · {plan.trafficGb}GB/月</small>
-                  </div>
-                  <div class="plan-price">
-                    <span>¥{plan.priceCny}/年</span>
-                    <small>折合 ¥{(plan.priceCny / 12).toFixed(1)}/月</small>
-                  </div>
-                </a>
-              </li>
-            ))}
-          </ul>
-          <a href="/recommend/yearly/" class="plan-col-footer">阅读月付 vs 年付权衡 →</a>
-        </div>
-
-        <!-- 一次性不限时 -->
-        <div class="card plan-col">
-          <div class="plan-col-head">
-            <span class="badge badge-emerald">防失联备用</span>
-            <h3>一次性不限时套餐</h3>
-            <p>流量不过期，随用随扣</p>
-          </div>
-          <ul class="plan-list">
-            {paygPlans.map(({ brand, plan, pricePer100Gb }) => (
-              <li>
-                <a href={`/brands/${brand.slug}/`}>
-                  <div>
-                    <strong>{brand.name}</strong>
-                    <small>{plan.name} · 总计 {plan.trafficGb}GB</small>
-                  </div>
-                  <div class="plan-price">
-                    <span>¥{plan.priceCny}</span>
-                    <small>约 ¥{pricePer100Gb}/100GB</small>
-                  </div>
-                </a>
-              </li>
-            ))}
-          </ul>
-          <a href="/recommend/pay-as-you-go/" class="plan-col-footer">阅读不限时套餐指南 →</a>
-        </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>排名</th>
+              <th>机场品牌</th>
+              <th>折前月付价</th>
+              <th>每月流量</th>
+              <th>折前每 100GB</th>
+              <th>专属优惠码</th>
+              <th>测评与直达</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sortedBrands.map((brand) => {
+              const plan = brand.plans[0];
+              const unit = plan ? ((plan.priceCny / plan.trafficGb) * 100).toFixed(2) : '-';
+              return (
+                <tr>
+                  <td><span class="badge badge-blue">第 {brand.rank} 名</span></td>
+                  <td><a href={`/brands/${brand.slug}/`}><strong>{brand.name}</strong></a></td>
+                  <td><strong>¥{plan?.priceCny} / 月</strong></td>
+                  <td>{plan?.trafficGb} GB</td>
+                  <td>约 ¥{unit}</td>
+                  <td><code style="font-weight:700;color:var(--brand-primary);">{brand.couponCode}</code></td>
+                  <td style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                    <a href={`/reviews/${brand.slug}/`} class="btn btn-secondary btn-sm">5000 字测评</a>
+                    {brand.affiliateUrl && (
+                      <a href={brand.affiliateUrl} target="_blank" rel={PROMOTION_CONFIG.affiliateRel} class="btn btn-primary btn-sm">
+                        直达官网 ↗
+                      </a>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
     </div>
   </section>

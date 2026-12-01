@@ -46,6 +46,11 @@ const articleSchema = z.object({
     .default('TechArticle'),
 });
 
+const reviewSchema = articleSchema.extend({
+  brandSlug: z.string(),
+  rank: z.number(),
+});
+
 export const collections = {
   guides: defineCollection({
     loader: glob({ pattern: '**/*.md', base: './src/content/guides' }),
@@ -70,5 +75,9 @@ export const collections = {
   recommend: defineCollection({
     loader: glob({ pattern: '**/*.md', base: './src/content/recommend' }),
     schema: articleSchema,
+  }),
+  reviews: defineCollection({
+    loader: glob({ pattern: '**/*.md', base: './src/content/reviews' }),
+    schema: reviewSchema,
   }),
 };

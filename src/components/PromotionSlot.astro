@@ -24,18 +24,21 @@ const featuredBrands = getFeaturedBrands().slice(0, 2);
     <a href={slotConfig.secondaryHref} class="btn btn-secondary btn-sm">{slotConfig.secondaryLabel}</a>
   </div>
 
-  {context === 'subscription' || context === 'recommend' ? (
+  {context === 'subscription' || context === 'recommend' || context === 'guide' ? (
     <div class="promo-mini-brands">
-      {featuredBrands.map((b) => (
-        <a href={`/brands/${b.slug}/`} class="promo-mini-brand">
-          <div>
-            <strong>{b.name}</strong>
-            <span class="badge badge-amber" style="margin-left:0.4rem;">{b.dataStatusLabel}</span>
-            <p>{b.tagline}</p>
-          </div>
-          <span class="promo-mini-link">查看档案 →</span>
-        </a>
-      ))}
+      {featuredBrands.map((b) => {
+        const plan = b.plans[0];
+        return (
+          <a href={`/reviews/${b.slug}/`} class="promo-mini-brand">
+            <div>
+              <strong>#{b.rank} {b.name}</strong>
+              <span class="badge badge-emerald" style="margin-left:0.4rem;">码：{b.couponCode}</span>
+              <p>折前 ¥{plan?.priceCny}/月 · {plan?.trafficGb}GB · 点击看深度测评</p>
+            </div>
+            <span class="promo-mini-link">查看测评 →</span>
+          </a>
+        );
+      })}
     </div>
   ) : null}
 </aside>

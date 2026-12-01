@@ -2,13 +2,15 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Breadcrumb from '@components/Breadcrumb.astro';
-import { BRANDS, hasRealBrandData } from '@data/brands/brands';
+import { getSortedBrands, hasRealBrandData } from '@data/brands/brands';
+import { PROMOTION_CONFIG } from '@data/promotions';
 import { buildBreadcrumbSchema } from '@utils/schema';
 import { SITE } from '@data/site';
 
 const topics = (await getCollection('recommend', ({ data }) => !data.draft)).sort(
   (a, b) => a.data.order - b.data.order
 );
+const brands = getSortedBrands();
 const realBrandsLoaded = hasRealBrandData();
 
 const breadcrumbs = [
@@ -59,25 +61,34 @@ const breadcrumbs = [
     </div>
 
     <div class="grid grid-3">
-      {BRANDS.map((brand) => (
-        <div class="card card-interactive">
-          <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem;">
-            <div style={`width:40px;height:40px;border-radius:10px;background:${brand.logoColor};color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;`}>
-              {brand.logoText}
+      {brands.map((brand) => {
+        const plan = brand.plans[0];
+        return (
+          <div class="card card-interactive">
+            <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem;">
+              <div style={`width:42px;height:42px;border-radius:10px;background:${brand.logoColor};color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;`}>
+                #{brand.rank}
+              </div>
+              <div>
+                <h3 class="card-title" style="margin:0;">{brand.name}</h3>
+                <div style="display:flex;gap:0.35rem;flex-wrap:wrap;margin-top:0.2rem;">
+                  <span class="badge badge-blue">折前 ¥{plan?.priceCny}/月 · {plan?.trafficGb}G</span>
+                  {brand.couponCode && <span class="badge badge-emerald">码：{brand.couponCode}</span>}
+                </div>
+              </div>
             </div>
-            <div>
-              <h3 class="card-title" style="margin:0;">{brand.name}</h3>
-              <span class="badge badge-amber">{brand.dataStatusLabel}</span>
+            <p class="card-desc" style="margin-bottom:0.85rem;">{brand.tagline}</p>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <a href={`/reviews/${brand.slug}/`} class="btn btn-primary btn-sm" style="flex:1;">5000 字测评</a>
+              {brand.affiliateUrl ? (
+                <a href={brand.affiliateUrl} target="_blank" rel={PROMOTION_CONFIG.affiliateRel} class="btn btn-secondary btn-sm">直达官网 ↗</a>
+              ) : (
+                <a href={`/brands/${brand.slug}/`} class="btn btn-secondary btn-sm">档案</a>
+              )}
             </div>
           </div>
-          <p class="card-desc" style="margin-bottom:0.85rem;">{brand.tagline}</p>
-          <p style="font-size:0.84rem;color:var(--text-muted);margin:0 0 1rem;">线路：{brand.lineType}</p>
-          <div style="display:flex;gap:0.5rem;">
-            <a href={`/brands/${brand.slug}/`} class="btn btn-primary btn-sm" style="flex:1;">品牌详情</a>
-            <a href={`/reviews/${brand.slug}/`} class="btn btn-secondary btn-sm">评测档案</a>
-          </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   </div>
 </BaseLayout>
