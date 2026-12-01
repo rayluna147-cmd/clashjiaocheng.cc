@@ -1,0 +1,57 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { LEARNING_PATH } from '@data/navigation';
+import { buildBreadcrumbSchema } from '@utils/schema';
+
+const articles = (await getCollection('guides', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: 'Clash 教程', href: '/guide/' },
+];
+---
+
+<BaseLayout
+  title="Clash 教程中心｜从零基础入门到全平台使用指南"
+  description="系统化的 Clash 中文使用教程：覆盖零基础入门、Windows、macOS、Android、iOS 兼容客户端配置与规则分流实战。"
+  keywords={['Clash 教程', 'Clash 使用教程', 'Clash 入门指南']}
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <div class="container section-sm" data-pagefind-body>
+    <Breadcrumb items={breadcrumbs} />
+    <span class="section-eyebrow">Clash Academy Guides</span>
+    <h1 class="section-title" style="font-size:clamp(1.75rem,3vw,2.4rem);">Clash 中文教程中心</h1>
+    <p class="section-desc" style="margin-bottom:2rem;">
+      围绕当前活跃维护的 Mihomo 内核生态，按学习阶段与操作系统为你提供清晰、可复现的中文图文教程。
+    </p>
+
+    <div class="grid grid-3" style="margin-bottom:2.75rem;">
+      {articles.map((post) => (
+        <a href={`/guide/${post.id}/`} class="card card-interactive">
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.55rem;">
+            <span class="badge badge-blue">{post.data.subcategory || '核心教程'}</span>
+            {post.data.platforms.slice(0, 2).map((p) => <span class="badge badge-neutral">{p}</span>)}
+          </div>
+          <h2 class="card-title">{post.data.title}</h2>
+          <p class="card-desc">{post.data.description}</p>
+        </a>
+      ))}
+    </div>
+
+    <section class="card">
+      <h2 style="margin:0 0 1rem;font-size:1.25rem;">推荐学习路线</h2>
+      <div class="grid grid-3">
+        {LEARNING_PATH.map((step) => (
+          <a href={step.href} style="padding:0.85rem;border-radius:var(--radius-sm);background:var(--bg-muted);color:var(--text-primary);">
+            <strong style="display:block;font-size:0.95rem;">{step.step}. {step.title}</strong>
+            <span style="font-size:0.84rem;color:var(--text-secondary);">{step.desc}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

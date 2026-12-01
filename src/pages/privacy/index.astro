@@ -1,0 +1,26 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { SITE } from '@data/site';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '隐私政策', href: '/privacy/' },
+];
+---
+
+<BaseLayout title="隐私政策" description={`${SITE.name} 静态网站隐私保护说明。`}>
+  <div class="container section-sm">
+    <Breadcrumb items={breadcrumbs} />
+    <article class="prose">
+      <h1>隐私政策</h1>
+      <p>{SITE.name}（{SITE.domain}）是一座纯静态生成的内容网站，高度重视访问者隐私：</p>
+      <ul>
+        <li>本站不要求注册登录，不收集或存储你的个人订阅链接、账号密码或代理节点信息。</li>
+        <li>深色/浅色主题偏好仅保存在你本地浏览器的 <code>localStorage</code> 中，不会上传至服务器。</li>
+        <li>站内搜索（Pagefind）在浏览器本地加载静态索引分片，不向第三方追踪平台发送个人画像。</li>
+        <li>当你点击外链前往 GitHub、应用商店或第三方服务商时，请查阅对应目标站点的隐私政策。</li>
+      </ul>
+    </article>
+  </div>
+</BaseLayout>

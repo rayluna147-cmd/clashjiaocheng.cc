@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { buildBreadcrumbSchema } from '@utils/schema';
+import { SITE } from '@data/site';
+
+const terms = (await getCollection('wiki', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '技术百科', href: '/wiki/' },
+];
+
+const definedTermSetSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'DefinedTermSet',
+  name: `${SITE.name} 网络与代理技术百科`,
+  url: `${SITE.url}/wiki/`,
+};
+---
+
+<BaseLayout
+  title="网络与代理技术百科｜BGP、IPLC/IEPL、DNS、TCP/UDP 与代理协议"
+  description="结构化中文网络技术词典：用清晰原理与对照表讲透 BGP、IPLC、IEPL、DNS、延迟与丢包、TCP/UDP 以及主流代理协议。"
+  keywords={['BGP 是什么', 'IPLC IEPL', 'DNS 原理', 'TCP UDP 区别', '代理协议']}
+  schemas={[buildBreadcrumbSchema(breadcrumbs), definedTermSetSchema]}
+>
+  <div class="container section-sm" data-pagefind-body>
+    <Breadcrumb items={breadcrumbs} />
+    <span class="section-eyebrow">Structured Tech Wiki</span>
+    <h1 class="section-title" style="font-size:clamp(1.75rem,3vw,2.4rem);">网络与代理技术百科</h1>
+    <p class="section-desc" style="margin-bottom:2rem;">
+      每个词条均提供简明定义、核心对照表与工程应用场景，帮助你真正看懂配置参数与机场线路术语。
+    </p>
+
+    <div class="grid grid-3">
+      {terms.map((term) => (
+        <a href={`/wiki/${term.id}/`} class="card card-interactive">
+          <span class="badge badge-neutral">{term.data.subcategory || '技术术语'}</span>
+          <h2 class="card-title" style="margin-top:0.55rem;">{term.data.title}</h2>
+          <p class="card-desc">{term.data.description}</p>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

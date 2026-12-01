@@ -1,0 +1,61 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { BRANDS, type AirportBrand } from '@data/brands/brands';
+import { buildBreadcrumbSchema } from '@utils/schema';
+
+export function getStaticPaths() {
+  return BRANDS.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+interface Props {
+  brand: AirportBrand;
+}
+
+const { brand } = Astro.props;
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '评测中心', href: '/reviews/' },
+  { name: `${brand.name} 评测`, href: `/reviews/${brand.slug}/` },
+];
+---
+
+<BaseLayout
+  title={`${brand.name} 深度评测：线路、套餐性价比与适用人群分析`}
+  description={brand.reviewSummary}
+  keywords={[`${brand.name} 评测`, '机场评测', 'Clash 机场推荐']}
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <div class="container section-sm" data-pagefind-body>
+    <Breadcrumb items={breadcrumbs} />
+    <span class="badge badge-amber">{brand.dataStatusLabel}</span>
+    <h1 class="section-title" style="margin-top:0.6rem;font-size:clamp(1.65rem,2.8vw,2.25rem);">{brand.name} 深度评测与选购建议</h1>
+    <p class="section-desc" style="margin-bottom:1.5rem;">更新日期：{brand.updatedAt} · 数据来源：{brand.dataSource}</p>
+
+    <div class="callout callout-answer">
+      <p class="callout-title">⚡ 评测结论摘要</p>
+      <p style="margin:0;">{brand.reviewSummary}</p>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:1.5rem;">
+      <div class="card">
+        <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">适合人群与场景</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:1rem;">
+          {brand.scenarios.map((s) => <span class="badge badge-blue">{s}</span>)}
+        </div>
+        <p class="card-desc">{brand.lineSummary}</p>
+      </div>
+      <div class="card">
+        <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">下一步决策入口</h2>
+        <p class="card-desc" style="margin-bottom:1rem;">查看完整品牌档案、套餐价格明细，或前往计算器与其他方案横向对比。</p>
+        <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
+          <a href={`/brands/${brand.slug}/`} class="btn btn-primary btn-sm">查看品牌完整档案</a>
+          <a href="/compare/" class="btn btn-secondary btn-sm">横向套餐对比</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

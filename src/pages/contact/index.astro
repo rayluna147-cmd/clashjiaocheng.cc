@@ -1,0 +1,27 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { SITE } from '@data/site';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '联系我们', href: '/contact/' },
+];
+---
+
+<BaseLayout title="联系我们" description={`联系 ${SITE.name} 编辑部：内容勘误、客户端版本更新反馈与品牌资料核对。`}>
+  <div class="container section-sm">
+    <Breadcrumb items={breadcrumbs} />
+    <article class="prose">
+      <h1>联系我们</h1>
+      <p>如果你在使用本站教程过程中发现软件版本变更、链接失效、技术勘误，或需要核对品牌数据库信息，欢迎通过以下方式联系编辑部：</p>
+      <ul>
+        <li><strong>编辑部邮箱：</strong><code>{SITE.email}</code></li>
+        <li><strong>官方网站：</strong><code>{SITE.url}</code></li>
+      </ul>
+      <p>
+        请注意：本站不提供任何第三方机场的账号售后、充值退款或个人订阅重置服务，相关问题请直接联系你所使用的服务商官方工单系统。
+      </p>
+    </article>
+  </div>
+</BaseLayout>

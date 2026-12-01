@@ -1,0 +1,75 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '站内搜索', href: '/search/' },
+];
+---
+
+<BaseLayout
+  title="全站搜索｜检索 Clash 教程、客户端、报错与技术百科"
+  description="使用 Pagefind 静态全文搜索引擎，快速查找 Clash Verge Rev、FlClash、订阅导入、YAML 配置、故障排查与技术百科。"
+  noindex={true}
+>
+  <div class="container section-sm">
+    <Breadcrumb items={breadcrumbs} />
+    <span class="section-eyebrow">Pagefind Full-Text Search</span>
+    <h1 class="section-title" style="font-size:clamp(1.65rem,2.8vw,2.25rem);">全站知识库搜索</h1>
+    <p class="section-desc" style="margin-bottom:1.75rem;">
+      支持中文关键词、软件英文名（如 Verge Rev、FlClash、Mihomo）及错误关键词即时检索。
+    </p>
+
+    <div class="card" style="padding:1.5rem;">
+      <div id="search-ui"></div>
+      <noscript>
+        <p>站内全文搜索需要开启 JavaScript。你也可以直接浏览 <a href="/sitemap/">HTML 网站地图</a> 查找全部页面。</p>
+      </noscript>
+    </div>
+
+    <div style="margin-top:2rem;">
+      <h2 style="font-size:1.1rem;margin-bottom:0.75rem;">热门直达入口</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+        <a href="/guide/what-is-clash/" class="btn btn-secondary btn-sm">Clash 是什么</a>
+        <a href="/clients/clash-verge-rev/" class="btn btn-secondary btn-sm">Clash Verge Rev</a>
+        <a href="/subscription/import/" class="btn btn-secondary btn-sm">订阅导入</a>
+        <a href="/config/tun-mode/" class="btn btn-secondary btn-sm">TUN 模式</a>
+        <a href="/troubleshooting/connection-failed/" class="btn btn-secondary btn-sm">无法连接排查</a>
+        <a href="/compare/" class="btn btn-secondary btn-sm">套餐成本计算器</a>
+      </div>
+    </div>
+  </div>
+
+  <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', async () => {
+      const container = document.getElementById('search-ui');
+      if (!container) return;
+      const script = document.createElement('script');
+      script.src = '/pagefind/pagefind-ui.js';
+      script.onload = () => {
+        if (window.PagefindUI) {
+          const ui = new window.PagefindUI({
+            element: '#search-ui',
+            showSubResults: true,
+            showImages: false,
+            translations: {
+              placeholder: '输入关键词搜索教程、客户端或术语...',
+              zero_results: '未找到与 “[SEARCH_TERM]” 相关的页面，建议尝试更短的关键词。',
+              many_results: '共找到 [COUNT] 条与 “[SEARCH_TERM]” 相关的结果',
+              one_result: '共找到 1 条与 “[SEARCH_TERM]” 相关的结果',
+            },
+          });
+          const q = new URLSearchParams(window.location.search).get('q');
+          if (q) ui.triggerSearch(q);
+        }
+      };
+      script.onerror = () => {
+        container.innerHTML =
+          '<p style="color:var(--text-muted);margin:0;">Pagefind 索引在生产构建（<code>npm run build</code>）后自动生成。开发预览时请先执行构建或直接访问 <a href="/sitemap/">HTML 网站地图</a>。</p>';
+      };
+      document.head.appendChild(script);
+    });
+  </script>
+</BaseLayout>

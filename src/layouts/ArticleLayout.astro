@@ -1,0 +1,306 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import PromotionSlot from '@components/PromotionSlot.astro';
+import {
+  buildArticleSchema,
+  buildBreadcrumbSchema,
+  buildFaqSchema,
+  type BreadcrumbItem,
+} from '@utils/schema';
+import { SITE } from '@data/site';
+
+export interface SidebarLink {
+  title: string;
+  href: string;
+}
+
+export interface HeadingItem {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+export interface Props {
+  title: string;
+  description: string;
+  category: string;
+  categoryHref: string;
+  pubDate: Date;
+  updatedDate?: Date;
+  author?: string;
+  tags?: string[];
+  keywords?: string[];
+  quickAnswer?: string;
+  platforms?: string[];
+  clientVersion?: string;
+  headings?: HeadingItem[];
+  sidebarTitle?: string;
+  sidebarLinks?: SidebarLink[];
+  relatedLinks?: SidebarLink[];
+  faqs?: { q: string; a: string }[];
+  sources?: { name: string; url?: string }[];
+  schemaType?: 'Article' | 'TechArticle' | 'HowTo' | 'DefinedTerm';
+  promoContext?: 'guide' | 'subscription' | 'troubleshooting' | 'wiki' | 'recommend';
+}
+
+const {
+  title,
+  description,
+  category,
+  categoryHref,
+  pubDate,
+  updatedDate,
+  author = SITE.author,
+  tags = [],
+  keywords = [],
+  quickAnswer,
+  platforms = [],
+  clientVersion,
+  headings = [],
+  sidebarTitle = category,
+  sidebarLinks = [],
+  relatedLinks = [],
+  faqs = [],
+  sources = [],
+  schemaType = 'TechArticle',
+  promoContext = 'guide',
+} = Astro.props;
+
+const currentPath = Astro.url.pathname;
+const canonicalURL = new URL(
+  currentPath.endsWith('/') ? currentPath : `${currentPath}/`,
+  SITE.url
+).toString();
+
+const breadcrumbs: BreadcrumbItem[] = [
+  { name: '首页', href: '/' },
+  { name: category, href: categoryHref },
+  { name: title, href: currentPath },
+];
+
+const schemas: Record<string, unknown>[] = [
+  buildBreadcrumbSchema(breadcrumbs),
+  buildArticleSchema({
+    type: schemaType,
+    title,
+    description,
+    url: canonicalURL,
+    pubDate,
+    updatedDate,
+    author,
+    keywords,
+  }),
+];
+
+const faqSchema = buildFaqSchema(faqs);
+if (faqSchema) schemas.push(faqSchema);
+
+const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+function formatDate(d: Date) {
+  return d.toISOString().slice(0, 10);
+}
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  ogType="article"
+  pubDate={pubDate}
+  updatedDate={updatedDate}
+  keywords={keywords}
+  schemas={schemas}
+  showProgress={true}
+>
+  <div class="container">
+    <div class="doc-layout" data-pagefind-body>
+      <!-- Left Sidebar -->
+      <aside class="doc-sidebar" aria-label={`${sidebarTitle} 目录`}>
+        <p class="doc-sidebar-title">{sidebarTitle}</p>
+        <ul class="doc-sidebar-list">
+          {sidebarLinks.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class={currentPath === item.href ? 'active' : ''}
+                aria-current={currentPath === item.href ? 'page' : undefined}
+              >
+                {item.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+
+      <!-- Main Article -->
+      <article class="article-main">
+        <Breadcrumb items={breadcrumbs} />
+
+        <header class="article-header">
+          <div class="article-badges">
+            <a href={categoryHref} class="badge badge-blue">{category}</a>
+            {platforms.map((p) => (
+              <span class="badge badge-neutral">{p}</span>
+            ))}
+            {clientVersion && <span class="badge badge-cyan">适用：{clientVersion}</span>}
+          </div>
+
+          <h1 class="article-title">{title}</h1>
+          <p class="article-lead">{description}</p>
+
+          <div class="article-meta">
+            <span>作者：{author}</span>
+            <span>·</span>
+            <span>发布：<time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time></span>
+            {updatedDate && (
+              <>
+                <span>·</span>
+                <span>更新：<time datetime={updatedDate.toISOString()}>{formatDate(updatedDate)}</time></span>
+              </>
+            )}
+          </div>
+        </header>
+
+        {quickAnswer && (
+          <section class="callout callout-answer" aria-label="核心结论">
+            <p class="callout-title">⚡ 直接答案（Quick Answer）</p>
+            <p style="margin:0;color:var(--text-primary);font-size:0.96rem;">{quickAnswer}</p>
+          </section>
+        )}
+
+        <div class="prose">
+          <slot />
+        </div>
+
+        {faqs.length > 0 && (
+          <section class="article-section" aria-labelledby="faq-heading">
+            <h2 id="faq-heading" style="margin-top:2.5rem;font-size:1.38rem;">常见问题（FAQ）</h2>
+            <div class="faq-list">
+              {faqs.map((item) => (
+                <details class="faq-item">
+                  <summary>{item.q}</summary>
+                  <div class="faq-body">{item.a}</div>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <PromotionSlot context={promoContext} />
+
+        {relatedLinks.length > 0 && (
+          <section class="article-section" aria-labelledby="related-heading">
+            <h2 id="related-heading" style="margin-top:2.25rem;font-size:1.25rem;">相关阅读与下一步</h2>
+            <div class="grid grid-2" style="margin-top:0.85rem;">
+              {relatedLinks.map((link) => (
+                <a href={link.href} class="card card-interactive" style="padding:1rem 1.15rem;">
+                  <strong style="font-size:0.95rem;color:var(--text-primary);display:block;">{link.title}</strong>
+                  <span style="font-size:0.82rem;color:var(--brand-primary);">查看详情 →</span>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {sources.length > 0 && (
+          <section class="sources-box" aria-label="参考来源">
+            <h3>参考资料与核查来源</h3>
+            <ul>
+              {sources.map((src) => (
+                <li>
+                  {src.url ? (
+                    <a href={src.url} target="_blank" rel="noopener noreferrer">{src.name}</a>
+                  ) : (
+                    <span>{src.name}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {tags.length > 0 && (
+          <div class="article-tags">
+            {tags.map((t) => (
+              <span class="badge badge-neutral">#{t}</span>
+            ))}
+          </div>
+        )}
+      </article>
+
+      <!-- Right TOC -->
+      <aside class="doc-toc" aria-label="本页目录">
+        <p class="doc-toc-title">本页目录</p>
+        {tocItems.length > 0 ? (
+          <ul class="doc-toc-list">
+            {tocItems.map((h) => (
+              <li class={`depth-${h.depth}`}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p style="font-size:0.83rem;color:var(--text-muted);">本文结构紧凑，直接阅读即可。</p>
+        )}
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .article-header {
+    padding-bottom: 1.4rem;
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: 1.5rem;
+  }
+  .article-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.85rem;
+  }
+  .article-title {
+    margin: 0 0 0.7rem;
+    font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.26;
+    letter-spacing: -0.02em;
+  }
+  .article-lead {
+    margin: 0 0 1rem;
+    font-size: 1.02rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+  .sources-box {
+    margin-top: 2rem;
+    padding: 1.1rem 1.25rem;
+    background: var(--bg-muted);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    font-size: 0.88rem;
+  }
+  .sources-box h3 {
+    margin: 0 0 0.55rem;
+    font-size: 0.92rem;
+  }
+  .sources-box ul {
+    margin: 0;
+    padding-left: 1.2rem;
+    color: var(--text-secondary);
+  }
+  .article-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 1.5rem;
+  }
+</style>

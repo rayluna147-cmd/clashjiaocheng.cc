@@ -1,0 +1,139 @@
+---
+import { FOOTER_COLUMNS } from '@data/navigation';
+import { SITE } from '@data/site';
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="/" class="footer-logo">
+          <img src="/favicon.svg" alt="" width="32" height="32" />
+          <span>{SITE.name}</span>
+        </a>
+        <p class="footer-desc">
+          {SITE.tagline}。面向简体中文用户的第三方 Clash 生态教程学院、客户端知识库与机场品牌数据库。
+        </p>
+        <p class="footer-disclosure">{SITE.disclosureShort}</p>
+        <div class="footer-links-inline">
+          <a href="/rss.xml">RSS 订阅</a>
+          <span>·</span>
+          <a href="/sitemap-index.xml">XML Sitemap</a>
+          <span>·</span>
+          <a href="/sitemap/">HTML 网站地图</a>
+        </div>
+      </div>
+
+      {FOOTER_COLUMNS.map((col) => (
+        <div class="footer-col">
+          <h3>{col.title}</h3>
+          <ul>
+            {col.links.map((link) => (
+              <li>
+                <a href={link.href}>{link.label}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+
+    <div class="footer-bottom">
+      <p>© {SITE.launchYear} {SITE.name}（{SITE.domain}）. 保留所有权利。本站非任何开源软件或机场品牌官方网站。</p>
+      <p class="footer-meta">Powered by Astro · Static Edge Delivery</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-subtle);
+    padding: 3.5rem 0 2rem;
+    margin-top: 3rem;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.7fr repeat(4, 1fr);
+    gap: 2rem;
+  }
+  .footer-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-bottom: 0.85rem;
+  }
+  .footer-desc {
+    margin: 0 0 0.75rem;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.65;
+  }
+  .footer-disclosure {
+    margin: 0 0 1rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    background: var(--bg-muted);
+    padding: 0.65rem 0.8rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+  }
+  .footer-links-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+  .footer-col h3 {
+    margin: 0 0 0.85rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .footer-col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.48rem;
+  }
+  .footer-col a {
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+  }
+  .footer-col a:hover {
+    color: var(--brand-primary);
+  }
+  .footer-bottom {
+    margin-top: 2.5rem;
+    padding-top: 1.35rem;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+  .footer-bottom p {
+    margin: 0;
+  }
+  @media (max-width: 980px) {
+    .footer-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .footer-brand {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 560px) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

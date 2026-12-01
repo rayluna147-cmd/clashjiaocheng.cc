@@ -1,0 +1,188 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import PromotionSlot from '@components/PromotionSlot.astro';
+import { CLIENTS, type ClashClient } from '@data/clients/clients';
+import { buildBreadcrumbSchema, buildFaqSchema, buildSoftwareSchema } from '@utils/schema';
+import { SITE } from '@data/site';
+
+export function getStaticPaths() {
+  return CLIENTS.map((client) => ({
+    params: { slug: client.slug },
+    props: { client },
+  }));
+}
+
+interface Props {
+  client: ClashClient;
+}
+
+const { client } = Astro.props;
+const canonicalURL = `${SITE.url}/clients/${client.slug}/`;
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '客户端对比', href: '/clients/' },
+  { name: client.name, href: `/clients/${client.slug}/` },
+];
+
+const schemas: Record<string, unknown>[] = [
+  buildBreadcrumbSchema(breadcrumbs),
+  buildSoftwareSchema({
+    name: client.name,
+    description: client.summary,
+    os: client.platforms,
+    url: canonicalURL,
+    isFree: client.isFree,
+  }),
+];
+const faqSchema = buildFaqSchema(client.faqs);
+if (faqSchema) schemas.push(faqSchema);
+---
+
+<BaseLayout
+  title={`${client.name} 下载安装与使用教程｜${client.kindLabel}`}
+  description={client.summary}
+  keywords={[client.name, `${client.name} 教程`, `${client.name} 下载`, ...client.platforms]}
+  schemas={schemas}
+>
+  <div class="container section-sm" data-pagefind-body>
+    <Breadcrumb items={breadcrumbs} />
+
+    <div class="card client-hero">
+      <div class="client-hero-main">
+        <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.7rem;">
+          <span class="badge badge-blue">{client.kindLabel}</span>
+          <span class="badge badge-emerald">{client.maintainerStatus}</span>
+          {client.platforms.map((p) => <span class="badge badge-cyan">{p}</span>)}
+        </div>
+        <h1 style="margin:0 0 0.6rem;font-size:clamp(1.7rem,3vw,2.35rem);font-weight:800;">{client.name}</h1>
+        <p style="margin:0 0 1.15rem;color:var(--text-secondary);max-width:68ch;">{client.summary}</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.65rem;">
+          <a href={client.releasesUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            前往官方 Releases / 商店下载 ↗
+          </a>
+          <a href={client.repoUrl} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+            查看项目主页 ↗
+          </a>
+          <a href={client.relatedGuideHref} class="btn btn-secondary">
+            对应系统完整教程 →
+          </a>
+        </div>
+      </div>
+
+      <dl class="client-specs">
+        <div><dt>底层内核</dt><dd>{client.core}</dd></div>
+        <div><dt>技术架构</dt><dd>{client.techStack}</dd></div>
+        <div><dt>授权方式</dt><dd>{client.license}</dd></div>
+        <div><dt>适用人群</dt><dd>{client.recommendedFor}</dd></div>
+      </dl>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:1.75rem;">
+      <section class="card">
+        <h2 style="margin:0 0 0.75rem;font-size:1.18rem;color:var(--brand-emerald);">✓ 核心优势</h2>
+        <ul style="margin:0;padding-left:1.25rem;color:var(--text-secondary);">
+          {client.highlights.map((h) => <li style="margin:0.45rem 0;">{h}</li>)}
+        </ul>
+      </section>
+      <section class="card">
+        <h2 style="margin:0 0 0.75rem;font-size:1.18rem;color:var(--brand-amber);">! 使用限制与注意</h2>
+        <ul style="margin:0;padding-left:1.25rem;color:var(--text-secondary);">
+          {client.limitations.map((l) => <li style="margin:0.45rem 0;">{l}</li>)}
+        </ul>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:1.75rem;">
+      <h2 style="margin:0 0 1rem;font-size:1.3rem;">快速安装与配置步骤</h2>
+      <ol class="step-list">
+        {client.installSteps.map((step, i) => (
+          <li>
+            <span class="step-num">{i + 1}</span>
+            <span>{step}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    {client.faqs.length > 0 && (
+      <section style="margin-top:2rem;">
+        <h2 style="font-size:1.3rem;margin-bottom:0.85rem;">常见问题（FAQ）</h2>
+        <div class="faq-list">
+          {client.faqs.map((f) => (
+            <details class="faq-item">
+              <summary>{f.q}</summary>
+              <div class="faq-body">{f.a}</div>
+            </details>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <PromotionSlot context="subscription" />
+  </div>
+</BaseLayout>
+
+<style>
+  .client-hero {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 1.75rem;
+    align-items: start;
+    background: var(--bg-hero-grad);
+  }
+  .client-specs {
+    margin: 0;
+    padding: 1.1rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    display: grid;
+    gap: 0.7rem;
+  }
+  .client-specs dt {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .client-specs dd {
+    margin: 0.15rem 0 0;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+  .step-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+  .step-list li {
+    display: flex;
+    gap: 0.85rem;
+    align-items: flex-start;
+    color: var(--text-secondary);
+  }
+  .step-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: var(--brand-primary-soft);
+    color: var(--brand-primary);
+    font-weight: 800;
+    font-size: 0.84rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+  @media (max-width: 860px) {
+    .client-hero {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

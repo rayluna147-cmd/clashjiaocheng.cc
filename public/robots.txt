@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /search/?*
+
+Sitemap: https://clashjiaocheng.cc/sitemap-index.xml

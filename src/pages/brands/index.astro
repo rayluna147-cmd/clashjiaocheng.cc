@@ -1,0 +1,103 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { BRANDS, hasRealBrandData } from '@data/brands/brands';
+import { buildBreadcrumbSchema } from '@utils/schema';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '品牌数据库', href: '/brands/' },
+];
+const realData = hasRealBrandData();
+---
+
+<BaseLayout
+  title="机场品牌数据库｜支持 Clash 的机场档案、线路与套餐汇总"
+  description="结构化机场品牌数据库：统一记录品牌线路、客户端兼容性、计费周期、流量单价与数据更新时间，支持按场景快速筛选。"
+  keywords={['机场品牌数据库', '机场导航', '机场排行榜', '支持 Clash 的机场']}
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <div class="container section-sm" data-pagefind-body>
+    <Breadcrumb items={breadcrumbs} />
+    <span class="section-eyebrow">Brand Database</span>
+    <h1 class="section-title" style="font-size:clamp(1.75rem,3vw,2.4rem);">机场品牌数据库</h1>
+    <p class="section-desc" style="margin-bottom:1.25rem;">
+      每个品牌拥有唯一品牌 ID 与独立实体档案，所有数据明确标注来源类型与核查日期。
+    </p>
+
+    {!realData && (
+      <div class="callout callout-disclosure">
+        <p class="callout-title">📌 等待接入正式推广品牌资料</p>
+        <p style="margin:0;">
+          当前数据库展示 3 组结构化演示条目（标注为「演示架构示例」），未虚构真实品牌报价与推广链接。接入真实资料后，仅需更新 <code>src/data/brands/brands.ts</code> 即可自动生效。
+        </p>
+      </div>
+    )}
+
+    <div class="brand-search-bar">
+      <input type="search" id="brand-filter-input" placeholder="按品牌名称、线路（如 IEPL / BGP）或场景筛选..." aria-label="筛选品牌" />
+    </div>
+
+    <div class="grid grid-3" id="brand-list">
+      {BRANDS.map((brand) => (
+        <article
+          class="card card-interactive brand-card-item"
+          data-search={`${brand.name} ${brand.englishName} ${brand.lineType} ${brand.scenarios.join(' ')}`.toLowerCase()}
+        >
+          <div style="display:flex;align-items:center;gap:0.8rem;margin-bottom:0.8rem;">
+            <div style={`width:44px;height:44px;border-radius:11px;background:${brand.logoColor};color:#fff;font-weight:800;font-size:1.15rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;`}>
+              {brand.logoText}
+            </div>
+            <div>
+              <h2 class="card-title" style="margin:0;">{brand.name}</h2>
+              <span class="badge badge-amber">{brand.dataStatusLabel}</span>
+            </div>
+          </div>
+          <p class="card-desc" style="margin-bottom:0.85rem;">{brand.tagline}</p>
+          <ul style="list-style:none;padding:0;margin:0 0 1rem;font-size:0.84rem;color:var(--text-secondary);display:grid;gap:0.35rem;">
+            <li><strong>线路类型：</strong>{brand.lineType}</li>
+            <li><strong>支持协议：</strong>{brand.protocols.join(' / ')}</li>
+            <li><strong>套餐数量：</strong>{brand.plans.length} 个周期方案</li>
+            <li><strong>更新时间：</strong>{brand.updatedAt}</li>
+          </ul>
+          <div style="display:flex;gap:0.5rem;">
+            <a href={`/brands/${brand.slug}/`} class="btn btn-primary btn-sm" style="flex:1;">完整档案</a>
+            <a href={`/reviews/${brand.slug}/`} class="btn btn-secondary btn-sm">评测对比</a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .brand-search-bar {
+    margin: 1.4rem 0;
+    max-width: 480px;
+  }
+  .brand-search-bar input {
+    width: 100%;
+    padding: 0.65rem 1rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.94rem;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const input = document.getElementById('brand-filter-input');
+    const cards = document.querySelectorAll('.brand-card-item');
+    if (!input) return;
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      cards.forEach((c) => {
+        const hay = c.getAttribute('data-search') || '';
+        c.style.display = !q || hay.includes(q) ? '' : 'none';
+      });
+    });
+  })();
+</script>

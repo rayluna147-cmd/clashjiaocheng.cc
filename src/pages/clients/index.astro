@@ -1,0 +1,116 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { CLIENTS } from '@data/clients/clients';
+import { buildBreadcrumbSchema } from '@utils/schema';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '客户端对比', href: '/clients/' },
+];
+---
+
+<BaseLayout
+  title="Clash 客户端大全与横向对比｜Verge Rev、FlClash、Mihomo、Stash"
+  description="系统梳理 Clash 生态全部主流内核、桌面/手机图形客户端、软路由插件与 iOS 兼容软件，支持按操作系统即时筛选对比。"
+  keywords={['Clash 客户端', 'Clash Verge Rev', 'FlClash', 'Mihomo', 'Clash 客户端对比']}
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <div class="container section-sm" data-pagefind-body>
+    <Breadcrumb items={breadcrumbs} />
+    <span class="section-eyebrow">Clients Directory</span>
+    <h1 class="section-title" style="font-size:clamp(1.75rem,3vw,2.4rem);">Clash 生态客户端目录与横向对比</h1>
+    <p class="section-desc">按设备平台筛选适合你的工具，明确区分内核、图形客户端与 iOS 兼容软件。</p>
+
+    <div class="filter-bar" role="group" aria-label="按平台筛选客户端">
+      <button type="button" class="btn btn-sm btn-primary client-filter" data-platform="ALL">全部平台</button>
+      <button type="button" class="btn btn-sm btn-secondary client-filter" data-platform="Windows">Windows</button>
+      <button type="button" class="btn btn-sm btn-secondary client-filter" data-platform="macOS">macOS</button>
+      <button type="button" class="btn btn-sm btn-secondary client-filter" data-platform="Android">Android</button>
+      <button type="button" class="btn btn-sm btn-secondary client-filter" data-platform="iOS">iOS</button>
+      <button type="button" class="btn btn-sm btn-secondary client-filter" data-platform="Linux">Linux</button>
+      <button type="button" class="btn btn-sm btn-secondary client-filter" data-platform="OpenWrt">OpenWrt</button>
+    </div>
+
+    <div class="grid grid-3" id="client-grid">
+      {CLIENTS.map((c) => (
+        <article class="card card-interactive client-item" data-platforms={c.platforms.join(',')}>
+          <div style="display:flex;justify-content:space-between;gap:0.4rem;margin-bottom:0.55rem;">
+            <span class="badge badge-blue">{c.kindLabel}</span>
+            <span class="badge badge-neutral">{c.maintainerStatus}</span>
+          </div>
+          <h2 class="card-title">{c.name}</h2>
+          <p class="card-desc" style="margin-bottom:0.85rem;">{c.summary}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-bottom:1rem;">
+            {c.platforms.map((p) => <span class="badge badge-cyan">{p}</span>)}
+          </div>
+          <div style="display:flex;gap:0.5rem;">
+            <a href={`/clients/${c.slug}/`} class="btn btn-primary btn-sm" style="flex:1;">查看教程与详情</a>
+            <a href={c.releasesUrl} target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">官方下载 ↗</a>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <section style="margin-top:2.75rem;">
+      <h2 class="section-title" style="font-size:1.4rem;margin-bottom:1rem;">核心参数一览表</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>软件名称</th>
+              <th>定位类型</th>
+              <th>底层内核</th>
+              <th>支持系统</th>
+              <th>授权方式</th>
+              <th>推荐适用人群</th>
+            </tr>
+          </thead>
+          <tbody>
+            {CLIENTS.map((c) => (
+              <tr>
+                <td><a href={`/clients/${c.slug}/`}><strong>{c.name}</strong></a></td>
+                <td>{c.kindLabel}</td>
+                <td>{c.core}</td>
+                <td>{c.platforms.join(' / ')}</td>
+                <td>{c.license}</td>
+                <td>{c.recommendedFor}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.5rem 0;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const btns = document.querySelectorAll('.client-filter');
+    const items = document.querySelectorAll('.client-item');
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-platform');
+        btns.forEach((b) => {
+          b.classList.remove('btn-primary');
+          b.classList.add('btn-secondary');
+        });
+        btn.classList.remove('btn-secondary');
+        btn.classList.add('btn-primary');
+        items.forEach((el) => {
+          const plats = (el.getAttribute('data-platforms') || '').split(',');
+          el.style.display = target === 'ALL' || plats.includes(target) ? '' : 'none';
+        });
+      });
+    });
+  })();
+</script>

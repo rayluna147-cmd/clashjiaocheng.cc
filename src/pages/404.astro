@@ -1,0 +1,23 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="404 页面未找到"
+  description="你访问的页面可能已迁移或不存在，请使用站内搜索或返回首页查找 Clash 教程与客户端资源。"
+  noindex={true}
+>
+  <div class="container section" style="text-align:center;max-width:640px;">
+    <span class="badge badge-rose">404 NOT FOUND</span>
+    <h1 style="font-size:2.4rem;margin:0.8rem 0 0.6rem;font-weight:800;">页面未找到</h1>
+    <p style="color:var(--text-secondary);margin-bottom:1.75rem;">
+      你访问的地址可能已被移除、拼写有误或尚未创建。可以通过下方入口快速回到主栏目或使用全站搜索。
+    </p>
+    <div style="display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap;">
+      <a href="/" class="btn btn-primary">返回首页</a>
+      <a href="/search/" class="btn btn-secondary">站内搜索</a>
+      <a href="/guide/" class="btn btn-secondary">Clash 教程</a>
+      <a href="/sitemap/" class="btn btn-secondary">网站地图</a>
+    </div>
+  </div>
+</BaseLayout>

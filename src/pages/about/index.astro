@@ -1,0 +1,32 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { SITE } from '@data/site';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '关于我们', href: '/about/' },
+];
+---
+
+<BaseLayout title="关于我们" description={`了解 ${SITE.name}（${SITE.domain}）的建站初衷、内容方向与独立第三方定位。`}>
+  <div class="container section-sm">
+    <Breadcrumb items={breadcrumbs} />
+    <article class="prose">
+      <h1>关于 {SITE.name}（{SITE.domain}）</h1>
+      <p>
+        <strong>{SITE.name}（{SITE.englishName}）</strong> 是一个面向简体中文用户的第三方网络知识博客、Clash 生态客户端教程学院与机场品牌信息整理平台。
+      </p>
+      <h2>我们的目标</h2>
+      <ul>
+        <li>帮助零基础用户正确区分 <strong>Mihomo 内核</strong>、开源图形客户端（如 Clash Verge Rev、FlClash、CMFA、Clash Party）与 iOS 兼容软件，避免误装非官方修改包。</li>
+        <li>用结构化、可复现、Answer-First 的方式编写订阅导入、YAML 配置、TUN 模式、DNS 优化与常见故障排查指南。</li>
+        <li>建立透明、统一口径的机场品牌数据库与套餐成本计算器，协助用户按自身流量与预算理性选择。</li>
+      </ul>
+      <h2>独立性声明</h2>
+      <p>
+        本站并非任何开源软件项目（包括 Mihomo、Clash Verge Rev、FlClash、OpenClash 等）的官方网站，也不是任何机场服务商的官方站点。
+      </p>
+    </article>
+  </div>
+</BaseLayout>

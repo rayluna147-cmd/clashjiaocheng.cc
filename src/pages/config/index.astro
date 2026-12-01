@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { buildBreadcrumbSchema } from '@utils/schema';
+
+const configs = (await getCollection('config', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '高级配置', href: '/config/' },
+];
+---
+
+<BaseLayout
+  title="Clash 高级配置教程｜YAML 语法、TUN 模式与 DNS 防污染"
+  description="深入学习 Mihomo / Clash YAML 配置文件结构、策略组类型、规则优先级、TUN 虚拟网卡与 Fake-IP DNS 优化。"
+  keywords={['Clash 配置教程', 'Clash YAML', 'Clash TUN 模式', 'Clash DNS 配置']}
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <div class="container section-sm" data-pagefind-body>
+    <Breadcrumb items={breadcrumbs} />
+    <span class="section-eyebrow">Advanced Configuration</span>
+    <h1 class="section-title" style="font-size:clamp(1.75rem,3vw,2.4rem);">Clash 进阶配置中心</h1>
+    <p class="section-desc" style="margin-bottom:2rem;">
+      帮你真正理解配置文件背后的工作机制，安全使用覆写（Merge/Script）而不破坏订阅自动更新。
+    </p>
+
+    <div class="grid grid-3">
+      {configs.map((post) => (
+        <a href={`/config/${post.id}/`} class="card card-interactive">
+          <span class="badge badge-cyan">{post.data.subcategory || '高级配置'}</span>
+          <h2 class="card-title" style="margin-top:0.55rem;">{post.data.title}</h2>
+          <p class="card-desc">{post.data.description}</p>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

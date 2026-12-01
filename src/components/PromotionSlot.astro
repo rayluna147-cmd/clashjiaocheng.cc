@@ -1,0 +1,111 @@
+---
+import { PROMOTION_SLOTS } from '@data/promotions';
+import { getFeaturedBrands } from '@data/brands/brands';
+
+export interface Props {
+  context?: 'guide' | 'subscription' | 'troubleshooting' | 'wiki' | 'recommend';
+}
+
+const { context = 'guide' } = Astro.props;
+const slotConfig = PROMOTION_SLOTS[context] ?? PROMOTION_SLOTS.guide;
+const featuredBrands = getFeaturedBrands().slice(0, 2);
+---
+
+<aside class="promo-slot" aria-label="延伸推荐与决策入口">
+  <div class="promo-slot-head">
+    <span class="badge badge-cyan">{slotConfig.badge}</span>
+    <span class="promo-disclosure-tag">编辑导流 · <a href="/affiliate-disclosure/">推广披露</a></span>
+  </div>
+  <h3 class="promo-slot-title">{slotConfig.title}</h3>
+  <p class="promo-slot-desc">{slotConfig.description}</p>
+
+  <div class="promo-actions">
+    <a href={slotConfig.primaryHref} class="btn btn-primary btn-sm">{slotConfig.primaryLabel}</a>
+    <a href={slotConfig.secondaryHref} class="btn btn-secondary btn-sm">{slotConfig.secondaryLabel}</a>
+  </div>
+
+  {context === 'subscription' || context === 'recommend' ? (
+    <div class="promo-mini-brands">
+      {featuredBrands.map((b) => (
+        <a href={`/brands/${b.slug}/`} class="promo-mini-brand">
+          <div>
+            <strong>{b.name}</strong>
+            <span class="badge badge-amber" style="margin-left:0.4rem;">{b.dataStatusLabel}</span>
+            <p>{b.tagline}</p>
+          </div>
+          <span class="promo-mini-link">查看档案 →</span>
+        </a>
+      ))}
+    </div>
+  ) : null}
+</aside>
+
+<style>
+  .promo-slot {
+    margin: 2.25rem 0 1.5rem;
+    padding: 1.35rem 1.45rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: linear-gradient(135deg, var(--brand-primary-soft), var(--brand-cyan-soft) 60%, var(--bg-surface));
+  }
+  .promo-slot-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+  }
+  .promo-disclosure-tag {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+  .promo-slot-title {
+    margin: 0 0 0.4rem;
+    font-size: 1.1rem;
+    font-weight: 800;
+  }
+  .promo-slot-desc {
+    margin: 0 0 1rem;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+  .promo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+  .promo-mini-brands {
+    margin-top: 1rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--border-subtle);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.75rem;
+  }
+  .promo-mini-brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 0.9rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+  }
+  .promo-mini-brand:hover {
+    border-color: var(--brand-primary);
+  }
+  .promo-mini-brand p {
+    margin: 0.2rem 0 0;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+  .promo-mini-link {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--brand-primary);
+    white-space: nowrap;
+  }
+</style>

@@ -1,0 +1,724 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { SITE } from '@data/site';
+import { LEARNING_PATH } from '@data/navigation';
+import { CLIENTS } from '@data/clients/clients';
+import { BRANDS, getPlansByCycle, hasRealBrandData } from '@data/brands/brands';
+import { buildWebSiteSchema } from '@utils/schema';
+
+const guides = (await getCollection('guides', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order
+);
+const subscriptions = (await getCollection('subscription', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order
+);
+const configs = (await getCollection('config', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order
+);
+const troubleshooting = (await getCollection('troubleshooting', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order
+);
+const wiki = (await getCollection('wiki', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const monthlyPlans = getPlansByCycle('monthly');
+const yearlyPlans = getPlansByCycle('yearly');
+const paygPlans = getPlansByCycle('pay-as-you-go');
+const realBrandsLoaded = hasRealBrandData();
+
+const hotQueries = [
+  { label: 'Clash Verge Rev', href: '/clients/clash-verge-rev/' },
+  { label: '订阅导入教程', href: '/subscription/import/' },
+  { label: 'FlClash 安卓', href: '/clients/flclash/' },
+  { label: 'TUN 模式', href: '/config/tun-mode/' },
+  { label: '节点超时排查', href: '/troubleshooting/nodes-timeout/' },
+  { label: '机场套餐对比', href: '/compare/' },
+];
+
+const platforms = [
+  { name: 'Windows', desc: 'Clash Verge Rev / Clash Party', href: '/guide/windows-guide/', tag: '桌面首选' },
+  { name: 'macOS', desc: 'M 系列芯片 & Intel 完整适配', href: '/guide/macos-guide/', tag: 'Apple Silicon' },
+  { name: 'Android', desc: 'FlClash / Clash Meta for Android', href: '/guide/android-guide/', tag: '移动主力' },
+  { name: 'iOS', desc: 'Shadowrocket / Stash / Surge', href: '/guide/ios-clients-guide/', tag: '兼容生态' },
+  { name: 'Linux', desc: 'Mihomo 内核 / Verge Rev / FlClash', href: '/clients/mihomo/', tag: '开发运维' },
+  { name: 'OpenWrt 路由器', desc: 'OpenClash 全屋透明代理', href: '/clients/openclash/', tag: '软路由' },
+];
+---
+
+<BaseLayout
+  title={SITE.defaultTitle}
+  description={SITE.defaultDescription}
+  keywords={['Clash 教程', 'Clash 使用教程', 'Clash Verge Rev', 'Clash 下载', 'Clash 订阅', 'Clash 机场推荐']}
+  schemas={[buildWebSiteSchema()]}
+>
+  <!-- 第一屏：品牌与教程搜索中心 -->
+  <section class="hero-section">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="section-eyebrow">Clash Academy · 2026 中文教程学院</span>
+        <h1 class="hero-title">Clash 中文使用教程与机场指南</h1>
+        <p class="hero-subtitle">
+          从零基础认识 Mihomo 内核与现代客户端，到订阅导入、YAML 分流、故障排查与透明机场套餐对比，帮助你在 Windows、macOS、Android、iOS 与软路由上高效上手。
+        </p>
+
+        <form action="/search/" method="get" class="hero-search" role="search">
+          <input
+            type="search"
+            name="q"
+            placeholder="搜索教程、客户端、报错或术语（如：Verge Rev、TUN、订阅超时、IEPL）..."
+            aria-label="站内搜索"
+          />
+          <button type="submit" class="btn btn-primary">搜索知识库</button>
+        </form>
+
+        <div class="hero-hot">
+          <span>热门直达：</span>
+          {hotQueries.map((q) => (
+            <a href={q.href} class="hot-pill">{q.label}</a>
+          ))}
+        </div>
+
+        <div class="hero-ctas">
+          <a href="/guide/what-is-clash/" class="btn btn-primary">新手 5 分钟入门 →</a>
+          <a href="/download/" class="btn btn-secondary">全平台客户端下载</a>
+          <a href="/recommend/" class="btn btn-secondary">Clash 机场推荐</a>
+        </div>
+      </div>
+
+      <!-- 原创品牌 SVG 网络拓扑示意图 -->
+      <div class="hero-visual" aria-hidden="true">
+        <svg viewBox="0 0 460 360" fill="none" xmlns="http://www.w3.org/2000/svg" class="hero-svg">
+          <defs>
+            <linearGradient id="g-line" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#2563EB" />
+              <stop offset="100%" stop-color="#06B6D4" />
+            </linearGradient>
+            <linearGradient id="g-card" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2563EB" stop-opacity="0.12" />
+              <stop offset="100%" stop-color="#06B6D4" stop-opacity="0.04" />
+            </linearGradient>
+          </defs>
+          <rect x="14" y="14" width="432" height="332" rx="22" fill="url(#g-card)" stroke="currentColor" stroke-opacity="0.14" />
+          <!-- Connection Curves -->
+          <path d="M128 112 C 195 112, 195 176, 232 176" stroke="url(#g-line)" stroke-width="2.5" stroke-dasharray="5 5" />
+          <path d="M128 242 C 195 242, 195 176, 232 176" stroke="url(#g-line)" stroke-width="2.5" />
+          <path d="M300 176 C 340 176, 336 108, 366 108" stroke="#10B981" stroke-width="2.5" />
+          <path d="M300 176 C 340 176, 336 244, 366 244" stroke="#2563EB" stroke-width="2.5" />
+
+          <!-- Left: Devices -->
+          <rect x="38" y="80" width="96" height="62" rx="12" fill="var(--bg-surface)" stroke="var(--border-strong)" />
+          <text x="86" y="108" text-anchor="middle" fill="var(--text-primary)" font-size="12" font-weight="700">全平台设备</text>
+          <text x="86" y="126" text-anchor="middle" fill="var(--text-muted)" font-size="10">Win · Mac · iOS · Android</text>
+
+          <rect x="38" y="210" width="96" height="62" rx="12" fill="var(--bg-surface)" stroke="var(--border-strong)" />
+          <text x="86" y="238" text-anchor="middle" fill="var(--text-primary)" font-size="12" font-weight="700">YAML 订阅</text>
+          <text x="86" y="256" text-anchor="middle" fill="var(--text-muted)" font-size="10">节点 · 策略组 · 规则</text>
+
+          <!-- Center: Mihomo Core -->
+          <rect x="218" y="132" width="96" height="88" rx="16" fill="url(#g-line)" />
+          <text x="266" y="170" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">Mihomo</text>
+          <text x="266" y="190" text-anchor="middle" fill="#E0F2FE" font-size="10">规则分流引擎</text>
+          <text x="266" y="206" text-anchor="middle" fill="#E0F2FE" font-size="9">Rule / TUN / DNS</text>
+
+          <!-- Right: Outputs -->
+          <rect x="352" y="78" width="76" height="60" rx="12" fill="var(--bg-surface)" stroke="#10B981" />
+          <text x="390" y="104" text-anchor="middle" fill="#10B981" font-size="12" font-weight="700">DIRECT</text>
+          <text x="390" y="122" text-anchor="middle" fill="var(--text-muted)" font-size="10">国内直连</text>
+
+          <rect x="352" y="214" width="76" height="60" rx="12" fill="var(--bg-surface)" stroke="#2563EB" />
+          <text x="390" y="240" text-anchor="middle" fill="#2563EB" font-size="12" font-weight="700">PROXY</text>
+          <text x="390" y="258" text-anchor="middle" fill="var(--text-muted)" font-size="10">代理节点</text>
+
+          <text x="230" y="324" text-anchor="middle" fill="var(--text-muted)" font-size="10.5">示意图：Clash / Mihomo 规则分流数据链路</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第二屏：新手六步学习路径 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">Learning Path</span>
+          <h2 class="section-title">零基础 6 步上手 Clash 生态</h2>
+          <p class="section-desc">按从入门到进阶的真实学习顺序组织，每一步均可直接进入对应深度教程。</p>
+        </div>
+        <a href="/guide/" class="btn btn-secondary btn-sm">查看全部教程 →</a>
+      </div>
+
+      <div class="grid grid-3">
+        {LEARNING_PATH.map((item) => (
+          <a href={item.href} class="card card-interactive path-card">
+            <span class="path-step">STEP {item.step}</span>
+            <h3 class="card-title">{item.title}</h3>
+            <p class="card-desc">{item.desc}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 第三屏：全平台客户端中心 + 交互式选型向导 -->
+  <section class="section section-muted">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">Multi-Platform Clients</span>
+          <h2 class="section-title">全平台客户端下载与教程中心</h2>
+          <p class="section-desc">明确区分 Mihomo 代理内核、开源图形客户端与 iOS 兼容软件，所有下载均直指官方开源仓库或应用商店。</p>
+        </div>
+        <a href="/clients/" class="btn btn-secondary btn-sm">对比全部 {CLIENTS.length} 款客户端 →</a>
+      </div>
+
+      <div class="grid grid-6">
+        {platforms.map((p) => (
+          <a href={p.href} class="card card-interactive platform-card">
+            <span class="badge badge-blue">{p.tag}</span>
+            <h3 class="card-title" style="margin-top:0.65rem;">{p.name}</h3>
+            <p class="card-desc" style="font-size:0.84rem;">{p.desc}</p>
+          </a>
+        ))}
+      </div>
+
+      <!-- 交互式新手客户端选择向导 -->
+      <div class="card wizard-box" style="margin-top:1.75rem;">
+        <div class="wizard-head">
+          <div>
+            <span class="badge badge-emerald">互动决策工具</span>
+            <h3 style="margin:0.45rem 0 0.25rem;font-size:1.15rem;">3 秒找到最适合你的 Clash 客户端</h3>
+            <p class="card-desc">选择你最常用的设备系统，立即获取推荐客户端与入门教程。</p>
+          </div>
+          <div class="wizard-buttons" role="group" aria-label="选择操作系统">
+            <button type="button" class="btn btn-sm btn-primary wizard-btn" data-os="windows">Windows</button>
+            <button type="button" class="btn btn-sm btn-secondary wizard-btn" data-os="macos">macOS</button>
+            <button type="button" class="btn btn-sm btn-secondary wizard-btn" data-os="android">Android</button>
+            <button type="button" class="btn btn-sm btn-secondary wizard-btn" data-os="ios">iPhone / iPad</button>
+            <button type="button" class="btn btn-sm btn-secondary wizard-btn" data-os="router">软路由</button>
+          </div>
+        </div>
+        <div id="wizard-result" class="wizard-result">
+          <div>
+            <strong>推荐首选：Clash Verge Rev（内置 Mihomo 内核）</strong>
+            <p>基于 Tauri 构建，内存占用低、界面清爽，原生支持系统代理与 TUN 虚拟网卡，是 Windows 10/11 用户的首选方案。</p>
+          </div>
+          <div class="wizard-result-actions">
+            <a href="/clients/clash-verge-rev/" class="btn btn-primary btn-sm">查看下载与详情</a>
+            <a href="/guide/windows-guide/" class="btn btn-secondary btn-sm">Windows 教程</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第四屏：核心教程与订阅配置矩阵 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">Core Knowledge Hub</span>
+          <h2 class="section-title">热门教程与订阅配置专题</h2>
+          <p class="section-desc">覆盖客户端上手、订阅导入更新、YAML 规则、TUN 模式与 DNS 防污染。</p>
+        </div>
+        <div style="display:flex;gap:0.5rem;">
+          <a href="/subscription/" class="btn btn-secondary btn-sm">订阅专题</a>
+          <a href="/config/" class="btn btn-secondary btn-sm">进阶配置</a>
+        </div>
+      </div>
+
+      <div class="grid grid-3">
+        {[
+          ...guides.slice(0, 3).map((g) => ({ ...g.data, href: `/guide/${g.id}/`, label: 'Clash 教程' })),
+          ...subscriptions.slice(0, 2).map((s) => ({ ...s.data, href: `/subscription/${s.id}/`, label: '订阅管理' })),
+          ...configs.slice(0, 1).map((c) => ({ ...c.data, href: `/config/${c.id}/`, label: '高级配置' })),
+        ].map((item) => (
+          <a href={item.href} class="card card-interactive">
+            <span class="badge badge-cyan">{item.label}</span>
+            <h3 class="card-title" style="margin-top:0.6rem;">{item.title}</h3>
+            <p class="card-desc">{item.description}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 第五屏：机场推荐与品牌数据库 -->
+  <section class="section section-muted">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">Airport Database</span>
+          <h2 class="section-title">支持 Clash 的机场推荐与品牌数据库</h2>
+          <p class="section-desc">统一口径整理品牌线路、客户端兼容性、计费周期与风险提示，推广关系透明披露。</p>
+        </div>
+        <div style="display:flex;gap:0.5rem;">
+          <a href="/brands/" class="btn btn-secondary btn-sm">全部品牌档案</a>
+          <a href="/compare/" class="btn btn-primary btn-sm">套餐对比与计算器</a>
+        </div>
+      </div>
+
+      {!realBrandsLoaded && (
+        <div class="callout callout-disclosure" style="margin-top:0;">
+          <p class="callout-title">📌 数据库架构状态提示（诚实透明原则）</p>
+          <p style="margin:0;">
+            当前展示的为<strong>数据库演示架构条目</strong>（未虚构任何真实机场报价、优惠码或联盟链接）。当你提供真实主推品牌资料后，更新 <code>src/data/brands/brands.ts</code> 与 <code>src/data/promotions.ts</code> 即可全站自动切换为正式商业数据。
+          </p>
+        </div>
+      )}
+
+      <div class="grid grid-3">
+        {BRANDS.map((brand) => (
+          <div class="card card-interactive brand-card">
+            <div class="brand-card-top">
+              <div class="brand-avatar" style={`background:${brand.logoColor}`}>{brand.logoText}</div>
+              <div>
+                <h3 class="card-title" style="margin:0;">{brand.name}</h3>
+                <span class="badge badge-amber" style="margin-top:0.25rem;">{brand.dataStatusLabel}</span>
+              </div>
+            </div>
+            <p class="card-desc" style="margin:0.85rem 0;">{brand.tagline}</p>
+            <div class="brand-meta-line">
+              <span>线路：{brand.lineType}</span>
+            </div>
+            <div class="brand-tags">
+              {brand.scenarios.map((s) => (
+                <span class="badge badge-neutral">{s}</span>
+              ))}
+            </div>
+            <div class="brand-card-actions">
+              <a href={`/brands/${brand.slug}/`} class="btn btn-primary btn-sm" style="flex:1;">查看品牌档案</a>
+              <a href={`/reviews/${brand.slug}/`} class="btn btn-secondary btn-sm">深度评测</a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 第六屏：三列套餐价格排行榜（月付 / 年付 / 一次性不限时） -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">Plan Comparison</span>
+          <h2 class="section-title">按计费周期分类的套餐价格参考</h2>
+          <p class="section-desc">月付适合新手试错、年付折合单价更低、一次性不限时适合低频与防失联备用。</p>
+        </div>
+        <a href="/compare/" class="btn btn-secondary btn-sm">打开完整计算器 →</a>
+      </div>
+
+      <div class="grid grid-3">
+        <!-- 月付 -->
+        <div class="card plan-col">
+          <div class="plan-col-head">
+            <span class="badge badge-blue">新手推荐</span>
+            <h3>月付套餐</h3>
+            <p>低风险验证晚高峰稳定性</p>
+          </div>
+          <ul class="plan-list">
+            {monthlyPlans.map(({ brand, plan, pricePer100Gb }) => (
+              <li>
+                <a href={`/brands/${brand.slug}/`}>
+                  <div>
+                    <strong>{brand.name}</strong>
+                    <small>{plan.name} · {plan.trafficGb}GB</small>
+                  </div>
+                  <div class="plan-price">
+                    <span>¥{plan.priceCny}/月</span>
+                    <small>约 ¥{pricePer100Gb}/100GB</small>
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a href="/recommend/monthly/" class="plan-col-footer">阅读月付选型指南 →</a>
+        </div>
+
+        <!-- 年付 -->
+        <div class="card plan-col">
+          <div class="plan-col-head">
+            <span class="badge badge-cyan">长期主力</span>
+            <h3>年付套餐</h3>
+            <p>实测满意后的高性价比周期</p>
+          </div>
+          <ul class="plan-list">
+            {yearlyPlans.map(({ brand, plan }) => (
+              <li>
+                <a href={`/brands/${brand.slug}/`}>
+                  <div>
+                    <strong>{brand.name}</strong>
+                    <small>{plan.name} · {plan.trafficGb}GB/月</small>
+                  </div>
+                  <div class="plan-price">
+                    <span>¥{plan.priceCny}/年</span>
+                    <small>折合 ¥{(plan.priceCny / 12).toFixed(1)}/月</small>
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a href="/recommend/yearly/" class="plan-col-footer">阅读月付 vs 年付权衡 →</a>
+        </div>
+
+        <!-- 一次性不限时 -->
+        <div class="card plan-col">
+          <div class="plan-col-head">
+            <span class="badge badge-emerald">防失联备用</span>
+            <h3>一次性不限时套餐</h3>
+            <p>流量不过期，随用随扣</p>
+          </div>
+          <ul class="plan-list">
+            {paygPlans.map(({ brand, plan, pricePer100Gb }) => (
+              <li>
+                <a href={`/brands/${brand.slug}/`}>
+                  <div>
+                    <strong>{brand.name}</strong>
+                    <small>{plan.name} · 总计 {plan.trafficGb}GB</small>
+                  </div>
+                  <div class="plan-price">
+                    <span>¥{plan.priceCny}</span>
+                    <small>约 ¥{pricePer100Gb}/100GB</small>
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a href="/recommend/pay-as-you-go/" class="plan-col-footer">阅读不限时套餐指南 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第七屏：常见问题诊断中心 -->
+  <section class="section section-muted">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">Troubleshooting Center</span>
+          <h2 class="section-title">Clash 常见故障快速诊断</h2>
+          <p class="section-desc">按报错症状快速定位原因，2 分钟恢复正常联网。</p>
+        </div>
+        <a href="/troubleshooting/" class="btn btn-secondary btn-sm">全部排障指南 →</a>
+      </div>
+
+      <div class="grid grid-4">
+        {troubleshooting.map((item) => (
+          <a href={`/troubleshooting/${item.id}/`} class="card card-interactive">
+            <span class="badge badge-rose">故障诊断</span>
+            <h3 class="card-title" style="margin-top:0.6rem;">{item.data.title}</h3>
+            <p class="card-desc">{item.data.description}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 第八屏：技术百科 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">Network Tech Wiki</span>
+          <h2 class="section-title">网络代理与线路技术百科</h2>
+          <p class="section-desc">结构化词条解释 BGP、IPLC/IEPL、DNS、TCP/UDP 与现代代理协议原理。</p>
+        </div>
+        <a href="/wiki/" class="btn btn-secondary btn-sm">浏览全部词条 →</a>
+      </div>
+
+      <div class="grid grid-3">
+        {wiki.map((term) => (
+          <a href={`/wiki/${term.id}/`} class="card card-interactive">
+            <span class="badge badge-neutral">{term.data.subcategory || '技术百科'}</span>
+            <h3 class="card-title" style="margin-top:0.55rem;">{term.data.title}</h3>
+            <p class="card-desc">{term.data.description}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-section {
+    background: var(--bg-hero-grad);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 3.5rem 0 4rem;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  .hero-title {
+    margin: 0.45rem 0 1rem;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+  }
+  .hero-subtitle {
+    margin: 0 0 1.5rem;
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+    max-width: 58ch;
+  }
+  .hero-search {
+    display: flex;
+    gap: 0.55rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    padding: 0.4rem;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    max-width: 600px;
+  }
+  .hero-search input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.94rem;
+    color: var(--text-primary);
+    font-family: inherit;
+    min-width: 0;
+  }
+  .hero-search input:focus {
+    outline: none;
+  }
+  .hero-hot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 1rem 0 1.5rem;
+    font-size: 0.83rem;
+    color: var(--text-muted);
+  }
+  .hot-pill {
+    padding: 0.22rem 0.65rem;
+    border-radius: var(--radius-full);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+  }
+  .hot-pill:hover {
+    border-color: var(--brand-primary);
+    color: var(--brand-primary);
+  }
+  .hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+  }
+  .hero-svg {
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
+    color: var(--brand-primary);
+  }
+  .path-step {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--brand-primary);
+    margin-bottom: 0.5rem;
+  }
+  .wizard-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .wizard-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .wizard-result {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .wizard-result p {
+    margin: 0.3rem 0 0;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    max-width: 66ch;
+  }
+  .wizard-result-actions {
+    display: flex;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+  }
+  .brand-card-top {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .brand-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    color: #fff;
+    font-weight: 800;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .brand-meta-line {
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.7rem;
+  }
+  .brand-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 1rem;
+  }
+  .brand-card-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .plan-col {
+    display: flex;
+    flex-direction: column;
+  }
+  .plan-col-head h3 {
+    margin: 0.55rem 0 0.2rem;
+    font-size: 1.18rem;
+  }
+  .plan-col-head p {
+    margin: 0 0 1rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .plan-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    flex: 1;
+  }
+  .plan-list a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-muted);
+    color: var(--text-primary);
+    border: 1px solid transparent;
+  }
+  .plan-list a:hover {
+    border-color: var(--brand-primary);
+  }
+  .plan-list small {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+  .plan-price {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .plan-price span {
+    font-weight: 800;
+    color: var(--brand-primary);
+    font-size: 1rem;
+  }
+  .plan-col-footer {
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  @media (max-width: 960px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+    .hero-visual {
+      display: none;
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const data = {
+      windows: {
+        title: '推荐首选：Clash Verge Rev（内置 Mihomo 内核）',
+        desc: '基于 Tauri 构建，内存占用低、界面清爽，原生支持系统代理与 TUN 虚拟网卡，是 Windows 10/11 用户的首选方案。',
+        primary: { label: '查看下载与详情', href: '/clients/clash-verge-rev/' },
+        secondary: { label: 'Windows 教程', href: '/guide/windows-guide/' },
+      },
+      macos: {
+        title: '推荐首选：Clash Verge Rev（Apple Silicon / Intel）',
+        desc: '完美支持 M1/M2/M3/M4 与 Intel Mac，配合终端移除隔离属性命令即可顺畅运行并支持 TUN 接管开发终端。',
+        primary: { label: '查看下载与详情', href: '/clients/clash-verge-rev/' },
+        secondary: { label: 'macOS 教程', href: '/guide/macos-guide/' },
+      },
+      android: {
+        title: '推荐首选：FlClash（备选 Clash Meta for Android）',
+        desc: 'Material 3 现代界面，内置 Mihomo 内核，支持分应用排除银行 App 与 WebDAV 配置同步。',
+        primary: { label: 'FlClash 详情与下载', href: '/clients/flclash/' },
+        secondary: { label: 'Android 教程', href: '/guide/android-guide/' },
+      },
+      ios: {
+        title: '推荐方案：Shadowrocket（高性价比）或 Stash（Clash 兼容）',
+        desc: 'iOS 需使用海外区 Apple ID 在 App Store 购买。追求省钱选小火箭，希望完整兼容 Clash YAML 策略组选 Stash。',
+        primary: { label: 'iOS 客户端对比', href: '/guide/ios-clients-guide/' },
+        secondary: { label: 'Stash 详情', href: '/clients/stash/' },
+      },
+      router: {
+        title: '推荐方案：OpenClash（OpenWrt 软路由插件）',
+        desc: '在路由器层调用 Mihomo 内核，一次配置即可让家里手机、电视、游戏主机全部享受透明规则分流。',
+        primary: { label: 'OpenClash 详情', href: '/clients/openclash/' },
+        secondary: { label: 'DNS 配置原理', href: '/config/dns/' },
+      },
+    };
+
+    const buttons = document.querySelectorAll('.wizard-btn');
+    const result = document.getElementById('wizard-result');
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const os = btn.getAttribute('data-os');
+        const info = data[os];
+        if (!info || !result) return;
+        buttons.forEach((b) => {
+          b.classList.remove('btn-primary');
+          b.classList.add('btn-secondary');
+        });
+        btn.classList.remove('btn-secondary');
+        btn.classList.add('btn-primary');
+        result.innerHTML = `
+          <div>
+            <strong>${info.title}</strong>
+            <p>${info.desc}</p>
+          </div>
+          <div class="wizard-result-actions">
+            <a href="${info.primary.href}" class="btn btn-primary btn-sm">${info.primary.label}</a>
+            <a href="${info.secondary.href}" class="btn btn-secondary btn-sm">${info.secondary.label}</a>
+          </div>
+        `;
+      });
+    });
+  })();
+</script>

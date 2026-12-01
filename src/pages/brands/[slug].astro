@@ -1,0 +1,183 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { BRANDS, type AirportBrand } from '@data/brands/brands';
+import { PROMOTION_CONFIG } from '@data/promotions';
+import { buildBreadcrumbSchema } from '@utils/schema';
+
+export function getStaticPaths() {
+  return BRANDS.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+interface Props {
+  brand: AirportBrand;
+}
+
+const { brand } = Astro.props;
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '品牌数据库', href: '/brands/' },
+  { name: brand.name, href: `/brands/${brand.slug}/` },
+];
+const ctaUrl = brand.affiliateUrl || brand.registerUrl;
+---
+
+<BaseLayout
+  title={`${brand.name} 品牌档案、套餐价格与 Clash 兼容性`}
+  description={brand.tagline}
+  keywords={[brand.name, `${brand.name} 套餐`, `${brand.name} 评测`, 'Clash 机场']}
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <div class="container section-sm" data-pagefind-body>
+    <Breadcrumb items={breadcrumbs} />
+
+    <div class="card brand-header">
+      <div style="display:flex;align-items:flex-start;gap:1.1rem;flex-wrap:wrap;justify-content:space-between;">
+        <div style="display:flex;gap:1rem;align-items:center;">
+          <div style={`width:56px;height:56px;border-radius:14px;background:${brand.logoColor};color:#fff;font-weight:800;font-size:1.5rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;`}>
+            {brand.logoText}
+          </div>
+          <div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.35rem;">
+              <span class="badge badge-amber">{brand.dataStatusLabel}</span>
+              <span class="badge badge-neutral">更新日期：{brand.updatedAt}</span>
+            </div>
+            <h1 style="margin:0;font-size:clamp(1.5rem,2.6vw,2.1rem);font-weight:800;">{brand.name}</h1>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center;">
+          {ctaUrl ? (
+            <a href={ctaUrl} target="_blank" rel={PROMOTION_CONFIG.affiliateRel} class="btn btn-primary">
+              前往官方注册 ↗
+            </a>
+          ) : (
+            <span class="badge badge-neutral" style="padding:0.5rem 0.9rem;">待接入正式推广链接</span>
+          )}
+          <a href={`/reviews/${brand.slug}/`} class="btn btn-secondary">查看评测档案</a>
+        </div>
+      </div>
+
+      <p style="margin:1rem 0 0;color:var(--text-secondary);">{brand.tagline}</p>
+      <p style="margin:0.5rem 0 0;font-size:0.82rem;color:var(--text-muted);">
+        数据来源：{brand.dataSource} · 本站与服务商独立运营，详见 <a href="/affiliate-disclosure/">推广披露声明</a>。
+      </p>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:1.5rem;">
+      <section class="card">
+        <h2 style="margin:0 0 0.85rem;font-size:1.2rem;">基础技术资料</h2>
+        <dl class="spec-grid">
+          <div><dt>线路架构</dt><dd>{brand.lineType}</dd></div>
+          <div><dt>覆盖地区</dt><dd>{brand.nodeRegions.join('、')}</dd></div>
+          <div><dt>支持协议</dt><dd>{brand.protocols.join(' / ')}</dd></div>
+          <div><dt>兼容客户端</dt><dd>{brand.clientSupport.join('、')}</dd></div>
+          <div><dt>AI 与流媒体说明</dt><dd>{brand.aiAndStreamingNote}</dd></div>
+          <div><dt>测速与稳定性观察</dt><dd>{brand.speedObservation}</dd></div>
+        </dl>
+      </section>
+
+      <section class="card">
+        <h2 style="margin:0 0 0.85rem;font-size:1.2rem;">优惠信息与优缺点</h2>
+        <div class="coupon-box">
+          <div>
+            <small style="color:var(--text-muted);display:block;">优惠码</small>
+            <strong id="coupon-val">{brand.couponCode ?? '暂未配置'}</strong>
+          </div>
+          {brand.couponCode && (
+            <button type="button" id="copy-coupon-btn" class="btn btn-sm btn-secondary" data-code={brand.couponCode}>
+              复制优惠码
+            </button>
+          )}
+        </div>
+        {brand.couponNote && <p style="font-size:0.84rem;color:var(--text-muted);margin:0.5rem 0 1rem;">{brand.couponNote}</p>}
+
+        <h3 style="font-size:0.96rem;color:var(--brand-emerald);margin:0.85rem 0 0.4rem;">优势</h3>
+        <ul style="margin:0 0 0.85rem;padding-left:1.2rem;color:var(--text-secondary);font-size:0.9rem;">
+          {brand.pros.map((p) => <li>{p}</li>)}
+        </ul>
+        <h3 style="font-size:0.96rem;color:var(--brand-amber);margin:0.85rem 0 0.4rem;">限制与注意</h3>
+        <ul style="margin:0;padding-left:1.2rem;color:var(--text-secondary);font-size:0.9rem;">
+          {brand.cons.map((c) => <li>{c}</li>)}
+        </ul>
+      </section>
+    </div>
+
+    <section style="margin-top:2rem;">
+      <h2 style="font-size:1.35rem;margin-bottom:0.85rem;">套餐价格明细（{brand.dataStatusLabel}）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>套餐名称</th>
+              <th>计费周期</th>
+              <th>价格</th>
+              <th>流量额度</th>
+              <th>折合每 100GB</th>
+              <th>重置与设备说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            {brand.plans.map((p) => (
+              <tr>
+                <td><strong>{p.name}</strong></td>
+                <td><span class="badge badge-blue">{p.cycleLabel}</span></td>
+                <td><strong>¥{p.priceCny}</strong></td>
+                <td>{p.trafficGb} GB</td>
+                <td>约 ¥{((p.priceCny / p.trafficGb) * 100).toFixed(2)}</td>
+                <td>{p.trafficResetNote} · {p.deviceLimit}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .spec-grid {
+    margin: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+  .spec-grid dt {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+  .spec-grid dd {
+    margin: 0.15rem 0 0;
+    font-size: 0.92rem;
+    color: var(--text-primary);
+  }
+  .coupon-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-sm);
+    border: 1px dashed var(--brand-primary);
+    background: var(--brand-primary-soft);
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const btn = document.getElementById('copy-coupon-btn');
+    if (!btn) return;
+    btn.addEventListener('click', async () => {
+      const code = btn.getAttribute('data-code') || '';
+      try {
+        await navigator.clipboard.writeText(code);
+        btn.textContent = '已复制 ✓';
+        setTimeout(() => (btn.textContent = '复制优惠码'), 1800);
+      } catch {
+        btn.textContent = '复制失败';
+      }
+    });
+  })();
+</script>

@@ -1,0 +1,96 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { CLIENTS } from '@data/clients/clients';
+import { BRANDS } from '@data/brands/brands';
+import { buildBreadcrumbSchema } from '@utils/schema';
+
+const [guides, subs, configs, trouble, wiki, recommend] = await Promise.all([
+  getCollection('guides', ({ data }) => !data.draft),
+  getCollection('subscription', ({ data }) => !data.draft),
+  getCollection('config', ({ data }) => !data.draft),
+  getCollection('troubleshooting', ({ data }) => !data.draft),
+  getCollection('wiki', ({ data }) => !data.draft),
+  getCollection('recommend', ({ data }) => !data.draft),
+]);
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '网站地图', href: '/sitemap/' },
+];
+
+const sections = [
+  {
+    title: 'Clash 教程',
+    hub: '/guide/',
+    links: guides.map((e) => ({ label: e.data.title, href: `/guide/${e.id}/` })),
+  },
+  {
+    title: '全平台客户端',
+    hub: '/clients/',
+    links: [
+      { label: '全平台客户端下载导航', href: '/download/' },
+      ...CLIENTS.map((c) => ({ label: c.name, href: `/clients/${c.slug}/` })),
+    ],
+  },
+  {
+    title: '订阅与高级配置',
+    hub: '/subscription/',
+    links: [
+      ...subs.map((e) => ({ label: e.data.title, href: `/subscription/${e.id}/` })),
+      ...configs.map((e) => ({ label: e.data.title, href: `/config/${e.id}/` })),
+    ],
+  },
+  {
+    title: '故障排查',
+    hub: '/troubleshooting/',
+    links: trouble.map((e) => ({ label: e.data.title, href: `/troubleshooting/${e.id}/` })),
+  },
+  {
+    title: '技术百科',
+    hub: '/wiki/',
+    links: wiki.map((e) => ({ label: e.data.title, href: `/wiki/${e.id}/` })),
+  },
+  {
+    title: '机场推荐、品牌与评测',
+    hub: '/recommend/',
+    links: [
+      { label: '机场品牌数据库', href: '/brands/' },
+      { label: '套餐价格对比与计算器', href: '/compare/' },
+      { label: '品牌评测中心', href: '/reviews/' },
+      ...recommend.map((e) => ({ label: e.data.title, href: `/recommend/${e.id}/` })),
+      ...BRANDS.map((b) => ({ label: `${b.name} 档案`, href: `/brands/${b.slug}/` })),
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="HTML 网站地图｜全站栏目与文章索引"
+  description="浏览 Clash 教程网（clashjiaocheng.cc）全部公开栏目、教程文章、客户端详情、技术百科与品牌数据库链接。"
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <div class="container section-sm">
+    <Breadcrumb items={breadcrumbs} />
+    <h1 class="section-title" style="font-size:clamp(1.65rem,2.8vw,2.25rem);">全站 HTML 网站地图</h1>
+    <p class="section-desc" style="margin-bottom:2rem;">
+      所有公开可索引页面的语义化链接汇总，配套 XML Sitemap 位于 <a href="/sitemap-index.xml">/sitemap-index.xml</a>。
+    </p>
+
+    <div class="grid grid-2">
+      {sections.map((sec) => (
+        <section class="card">
+          <h2 style="margin:0 0 0.85rem;font-size:1.15rem;">
+            <a href={sec.hub}>{sec.title}</a>
+          </h2>
+          <ul style="margin:0;padding-left:1.2rem;display:grid;gap:0.45rem;font-size:0.9rem;">
+            {sec.links.map((l) => (
+              <li><a href={l.href}>{l.label}</a></li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,83 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import PromotionSlot from '@components/PromotionSlot.astro';
+import { CLIENTS, type PlatformTag } from '@data/clients/clients';
+import { buildBreadcrumbSchema } from '@utils/schema';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '客户端下载', href: '/download/' },
+];
+
+const platformOrder: PlatformTag[] = ['Windows', 'macOS', 'Android', 'iOS', 'Linux', 'OpenWrt'];
+---
+
+<BaseLayout
+  title="Clash 客户端下载导航｜全平台官方开源 Releases 汇总"
+  description="汇总 Windows、macOS、Android、iOS、Linux 与 OpenWrt 平台主流 Clash / Mihomo 生态客户端官方 GitHub Releases 与商店下载入口。"
+  keywords={['Clash 下载', 'Clash Verge Rev 下载', 'FlClash 下载', 'Mihomo 下载', 'Clash 客户端']}
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <div class="container section-sm" data-pagefind-body>
+    <Breadcrumb items={breadcrumbs} />
+    <span class="section-eyebrow">Safe Download Hub</span>
+    <h1 class="section-title" style="font-size:clamp(1.75rem,3vw,2.4rem);">全平台 Clash 客户端下载导航</h1>
+    <p class="section-desc" style="margin-bottom:1.5rem;">
+      本站不重新打包或托管第三方安装包，所有下载按钮均直接指向开源项目官方 GitHub Releases 或官方应用商店，确保文件安全可核验。
+    </p>
+
+    <div class="callout callout-warning">
+      <p class="callout-title">⚠️ 下载安全与生态说明</p>
+      <p style="margin:0;font-size:0.92rem;">
+        原版 Clash 与 Clash for Windows 已归档停更。请认准基于 <strong>Mihomo 内核</strong> 的活跃维护项目（如 Clash Verge Rev、FlClash、CMFA、Clash Party），切勿轻信搜索引擎广告位中的第三方魔改安装包。
+      </p>
+    </div>
+
+    {platformOrder.map((os) => {
+      const list = CLIENTS.filter((c) => c.platforms.includes(os));
+      return (
+        <section class="os-group" id={os.toLowerCase()}>
+          <h2>{os} 平台客户端</h2>
+          <div class="grid grid-3">
+            {list.map((client) => (
+              <div class="card card-interactive">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
+                  <span class="badge badge-blue">{client.kindLabel}</span>
+                  <span class="badge badge-emerald">{client.isFree ? '免费开源' : '商店付费'}</span>
+                </div>
+                <h3 class="card-title">{client.name}</h3>
+                <p class="card-desc" style="margin-bottom:0.85rem;">{client.summary}</p>
+                <p style="font-size:0.82rem;color:var(--text-muted);margin:0 0 1rem;">
+                  <strong>内核：</strong>{client.core}
+                </p>
+                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                  <a href={client.releasesUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                    前往官方下载 ↗
+                  </a>
+                  <a href={`/clients/${client.slug}/`} class="btn btn-secondary btn-sm">
+                    安装与详情
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      );
+    })}
+
+    <PromotionSlot context="guide" />
+  </div>
+</BaseLayout>
+
+<style>
+  .os-group {
+    margin: 2.25rem 0;
+  }
+  .os-group h2 {
+    font-size: 1.35rem;
+    margin: 0 0 1rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+</style>

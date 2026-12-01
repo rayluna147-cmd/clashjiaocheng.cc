@@ -1,0 +1,21 @@
+# Clash 教程 (clashjiaocheng.cc)
+
+> 面向简体中文用户的第三方 Clash / Mihomo 生态教程学院、全平台客户端下载导航、技术百科与机场品牌数据库。
+
+## 核心栏目
+- 首页: https://clashjiaocheng.cc/
+- Clash 教程中心: https://clashjiaocheng.cc/guide/
+- 全平台客户端下载导航: https://clashjiaocheng.cc/download/
+- 客户端对比目录: https://clashjiaocheng.cc/clients/
+- 订阅配置专题: https://clashjiaocheng.cc/subscription/
+- 高级配置（YAML/TUN/DNS）: https://clashjiaocheng.cc/config/
+- 故障排查中心: https://clashjiaocheng.cc/troubleshooting/
+- 网络与代理技术百科: https://clashjiaocheng.cc/wiki/
+- Clash 机场推荐中心: https://clashjiaocheng.cc/recommend/
+- 机场品牌数据库: https://clashjiaocheng.cc/brands/
+- 套餐价格对比与计算器: https://clashjiaocheng.cc/compare/
+
+## 重要说明
+- 本站为第三方中文教程与信息整理平台，非任何开源软件或机场服务商官方网站。
+- XML Sitemap: https://clashjiaocheng.cc/sitemap-index.xml
+- RSS Feed: https://clashjiaocheng.cc/rss.xml

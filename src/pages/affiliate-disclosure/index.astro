@@ -1,0 +1,29 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { SITE } from '@data/site';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '推广披露声明', href: '/affiliate-disclosure/' },
+];
+---
+
+<BaseLayout title="推广披露声明" description={`${SITE.name} 关于商业合作、联盟推广链接与编辑独立性的透明声明。`}>
+  <div class="container section-sm">
+    <Breadcrumb items={breadcrumbs} />
+    <article class="prose">
+      <h1>商业合作与推广披露声明</h1>
+      <p>
+        为了维持 <strong>{SITE.name}（{SITE.domain}）</strong> 的服务器运行与长期免费中文教程的维护更新，本站部分指向第三方机场或网络服务商的链接可能包含联盟推广（Affiliate）追踪参数。
+      </p>
+      <h2>我们的透明承诺</h2>
+      <ul>
+        <li><strong>零额外成本：</strong>通过本站推广链接注册或购买不会增加你的任何费用，部分情况下还可享受官方同步的优惠码。</li>
+        <li><strong>HTML 属性规范：</strong>所有推广性质的外部链接均规范标注 <code>rel="nofollow sponsored noopener"</code>。</li>
+        <li><strong>风险提示不隐瞒：</strong>无论是否存在推广合作，本站均坚持提醒读者“优先月付试错、理性评估成本、保留备用方案”，不替任何第三方承诺未经核实的稳定性或退款保障。</li>
+        <li><strong>区分推广与实测：</strong>绝不将商业合作排序伪装为独立实验室测试排名。</li>
+      </ul>
+    </article>
+  </div>
+</BaseLayout>

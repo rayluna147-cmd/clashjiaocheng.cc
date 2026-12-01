@@ -1,0 +1,28 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { SITE } from '@data/site';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '编辑政策', href: '/editorial-policy/' },
+];
+---
+
+<BaseLayout title="编辑政策与内容标准" description={`${SITE.name} 的内容采编规范、事实核查标准与数据状态分级说明。`}>
+  <div class="container section-sm">
+    <Breadcrumb items={breadcrumbs} />
+    <article class="prose">
+      <h1>编辑政策与内容核查标准</h1>
+      <h2>1. 事实与来源分层</h2>
+      <p>本站内容严格区分开源项目官方文档、用户可核验资料、编辑技术分析与演示数据：</p>
+      <ul>
+        <li>所有软件下载地址均指向官方开源仓库 Releases 或正规应用商店。</li>
+        <li>品牌数据库条目均标注 <strong>数据来源类型</strong> 与 <strong>更新日期</strong>，不将品牌宣传文案冒充为独立实测结果。</li>
+        <li>不编造无法核验的“100% 永不失联”“行业第一”等绝对化承诺。</li>
+      </ul>
+      <h2>2. 持续更新与勘误机制</h2>
+      <p>网络协议、客户端界面与机场套餐均具有时效性。我们在文章顶部清晰展示发布日期与最近更新日期，并持续依据开源仓库变更修订过时步骤。</p>
+    </article>
+  </div>
+</BaseLayout>

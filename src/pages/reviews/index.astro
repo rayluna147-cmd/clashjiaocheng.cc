@@ -1,0 +1,40 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { BRANDS } from '@data/brands/brands';
+import { buildBreadcrumbSchema } from '@utils/schema';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '评测中心', href: '/reviews/' },
+];
+---
+
+<BaseLayout
+  title="机场品牌评测中心｜统一维度的线路、套餐与适用人群评测"
+  description="通过统一透明的评估框架，汇总各个支持 Clash 的机场品牌深度评测、优缺点与消费建议。"
+  keywords={['机场品牌评测', '机场评测', 'Clash 机场评测']}
+  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+>
+  <div class="container section-sm" data-pagefind-body>
+    <Breadcrumb items={breadcrumbs} />
+    <span class="section-eyebrow">Independent Reviews</span>
+    <h1 class="section-title" style="font-size:clamp(1.75rem,3vw,2.4rem);">机场品牌深度评测中心</h1>
+    <p class="section-desc" style="margin-bottom:2rem;">
+      所有评测均严格区分数据来源（本站观察 / 品牌资料 / 演示模板），同时呈现优点与限制条件。
+    </p>
+
+    <div class="grid grid-3">
+      {BRANDS.map((b) => (
+        <a href={`/reviews/${b.slug}/`} class="card card-interactive">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;">
+            <span class="badge badge-amber">{b.dataStatusLabel}</span>
+            <span style="font-size:0.8rem;color:var(--text-muted);">{b.updatedAt}</span>
+          </div>
+          <h2 class="card-title">{b.name} 评测档案</h2>
+          <p class="card-desc">{b.reviewSummary}</p>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
