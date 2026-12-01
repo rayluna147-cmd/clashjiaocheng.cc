@@ -399,11 +399,17 @@ a:hover {
 }
 
 /* Prose / Article Typography */
+.article-main {
+  min-width: 0;
+}
+
 .prose {
-  max-width: 74ch;
+  max-width: 100%;
+  min-width: 0;
   color: var(--text-primary);
   font-size: 1rem;
   line-height: 1.8;
+  overflow-wrap: break-word;
 }
 
 .prose h2 {
@@ -499,7 +505,21 @@ a:hover {
 /* Responsive Tables */
 .table-wrap {
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1.4rem 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.prose > table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   margin: 1.4rem 0;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
@@ -509,12 +529,12 @@ a:hover {
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   text-align: left;
 }
 
 th, td {
-  padding: 0.78rem 1rem;
+  padding: 0.72rem 0.9rem;
   border-bottom: 1px solid var(--border-subtle);
   vertical-align: top;
 }
@@ -524,6 +544,14 @@ th {
   color: var(--text-primary);
   font-weight: 700;
   white-space: nowrap;
+}
+
+.prose td {
+  min-width: 72px;
+}
+
+.prose td:last-child {
+  min-width: 160px;
 }
 
 tr:last-child td {

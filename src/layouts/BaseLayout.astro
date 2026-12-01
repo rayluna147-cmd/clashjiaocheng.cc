@@ -64,6 +64,14 @@ const combinedSchemas = [buildOrganizationSchema(), ...schemas];
           btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
         }
 
+        // Wrap markdown tables inside .prose in .table-wrap for clean horizontal scrolling
+        document.querySelectorAll('.prose > table').forEach((tbl) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'table-wrap';
+          tbl.parentNode?.insertBefore(wrap, tbl);
+          wrap.appendChild(tbl);
+        });
+
         // Code copy buttons
         document.querySelectorAll('.prose pre').forEach((pre) => {
           const copyBtn = document.createElement('button');
