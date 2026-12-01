@@ -2,51 +2,850 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Breadcrumb from '@components/Breadcrumb.astro';
-import { buildBreadcrumbSchema } from '@utils/schema';
+import { getSortedBrands } from '@data/brands/brands';
+import { PROMOTION_CONFIG } from '@data/promotions';
+import { buildBreadcrumbSchema, buildFaqSchema } from '@utils/schema';
 
 const items = (await getCollection('troubleshooting', ({ data }) => !data.draft)).sort(
   (a, b) => a.data.order - b.data.order
 );
 
+const topBrands = getSortedBrands().slice(0, 3);
+
 const breadcrumbs = [
   { name: '首页', href: '/' },
-  { name: '故障排查', href: '/troubleshooting/' },
+  { name: '故障排查中心', href: '/troubleshooting/' },
 ];
+
+const triageQuestions = [
+  {
+    id: 'q1',
+    num: '01',
+    question: '测速全部节点都显示 Timeout（一片红）？',
+    chips: [
+      {
+        label: '所有节点全红超时',
+        answer: '优先按这 3 步：1) 同步电脑/手机系统时间（偏差超 90 秒必挂）；2) 关闭系统代理后在「订阅」页点刷新更新最新入口 IP；3) 核对机场套餐是否到期或流量用尽。',
+        href: '/troubleshooting/nodes-timeout/',
+        linkText: '查看节点全红完整排查 →',
+      },
+      {
+        label: '测速超时但网页能打开',
+        answer: '只是默认测速链接（gstatic.com/generate_204）在当前节点不可达。到客户端「设置」把测速地址改为 https://cp.cloudflare.com/generate_204 即可恢复绿字。',
+        href: '/troubleshooting/nodes-timeout/',
+        linkText: '查看测速地址修改方法 →',
+      },
+    ],
+  },
+  {
+    id: 'q2',
+    num: '02',
+    question: '导入订阅或点击更新订阅时报错 / 一直转圈？',
+    chips: [
+      {
+        label: 'Timeout / Fetch Error',
+        answer: '订阅域名在当前网络受阻或走了坏节点死循环。先关闭系统代理直连刷新；若直连不行，切手机热点导入，或用浏览器打开订阅链接保存为 .yaml 本地导入。',
+        href: '/troubleshooting/subscription-update-failed/',
+        linkText: '查看订阅失败完整解法 →',
+      },
+      {
+        label: '403 / 404 / YAML 报错',
+        answer: '403/404 说明订阅 Token 已被重置或复制缺字符，回机场官网重复制；YAML 报错多因旧版 Clash 内核不支持 Hysteria2/VLESS，升级到 Clash Verge Rev 或 FlClash 即可。',
+        href: '/troubleshooting/subscription-update-failed/',
+        linkText: '查看报错代码对照表 →',
+      },
+    ],
+  },
+  {
+    id: 'q3',
+    num: '03',
+    question: '显示已连接，但浏览器打不开网页（或关掉软件后全网断网）？',
+    chips: [
+      {
+        label: '开了代理打不开任何网页',
+        answer: '先确认「订阅」里的配置卡片已单击高亮选中，且没有同时开 v2rayN / SwitchyOmega 抢端口；再切回「规则（Rule）」模式换一个正常节点测试。',
+        href: '/troubleshooting/connection-failed/',
+        linkText: '查看 5 步断网排查 →',
+      },
+      {
+        label: '退出 Clash 后连百度都打不开',
+        answer: '强退导致系统代理开关没自动关掉。Windows 去「设置 → 网络和 Internet → 代理」关掉手动代理；macOS 去「系统设置 → 网络 → 代理」取消勾选 HTTP/HTTPS 代理即可秒恢复。',
+        href: '/troubleshooting/connection-failed/',
+        linkText: '查看系统代理一键清理命令 →',
+      },
+    ],
+  },
+  {
+    id: 'q4',
+    num: '04',
+    question: '国内网站变慢、局域网 NAS 打不开，或者晚高峰视频转圈 / 429？',
+    chips: [
+      {
+        label: '国内变慢 / NAS 打不开',
+        answer: '检查是否误开全局模式（Global）导致国内流量绕路；局域网/NAS 打不开请把 *.lan、*.local 加入 fake-ip-filter，并在规则顶部放行 192.168.0.0/16 直连。',
+        href: '/troubleshooting/dns-issues/',
+        linkText: '查看 DNS 与局域网修复 →',
+      },
+      {
+        label: '晚高峰卡顿 / 429 限流',
+        answer: '避开最拥挤的 01 号热门节点，手动切到编号靠后的新加坡/日本/美西节点；若连续多天晚高峰全线丢包，建议更换晚高峰余量更足的主力或加配一份备用订阅。',
+        href: '/troubleshooting/slow-speed-congestion/',
+        linkText: '查看限速与 429 排查 →',
+      },
+    ],
+  },
+  {
+    id: 'q5',
+    num: '05',
+    question: '客户端闪退、报内核启动失败，或者 TUN 模式灰掉点不了？',
+    chips: [
+      {
+        label: '内核启动失败 / 端口冲突',
+        answer: '检查安装路径有无中文字符，核对 Windows Defender 是否误隔离了 mihomo 内核；若日志报 address already in use，在设置中把混合端口改为 17897 后重启。',
+        href: '/troubleshooting/client-core-errors/',
+        linkText: '查看内核与端口修复 →',
+      },
+      {
+        label: 'TUN 开关灰掉 / Mac 提示已损坏',
+        answer: 'Windows 需在设置中先点亮「服务模式（Service Mode）」再开 TUN；macOS 提示已损坏在终端执行 sudo xattr -cr "/Applications/Clash Verge.app" 放行。',
+        href: '/troubleshooting/client-core-errors/',
+        linkText: '查看系统权限修复步骤 →',
+      },
+    ],
+  },
+];
+
+const scenarioCards = [
+  {
+    icon: '🔴',
+    tag: '节点连接',
+    title: '节点全部超时（Timeout / 全红）',
+    desc: '所有节点测速失败、延迟显示超时或仅测速异常但实际可连，按时间、订阅与宽带顺序定位。',
+    href: '/troubleshooting/nodes-timeout/',
+  },
+  {
+    icon: '🔄',
+    tag: '订阅拉取',
+    title: '订阅导入 / 更新失败',
+    desc: '遇到 Fetch Error、Timeout、403/404 或 YAML 解析报错，覆盖一键导入失效与本地应急导入。',
+    href: '/troubleshooting/subscription-update-failed/',
+  },
+  {
+    icon: '🌐',
+    tag: '断网急救',
+    title: '连上代理无法上网 / 退出断网',
+    desc: '解决配置未激活、浏览器插件端口打架，以及异常关闭 Clash 后系统代理残留导致断网。',
+    href: '/troubleshooting/connection-failed/',
+  },
+  {
+    icon: '🧭',
+    tag: 'DNS / 局域网',
+    title: 'DNS 异常、国内变慢与 NAS 失联',
+    desc: '修复国内 CDN 绕路变慢、路由器后台与内网域名打不开、浏览器 DoH 冲突与 Fake-IP 过滤。',
+    href: '/troubleshooting/dns-issues/',
+  },
+  {
+    icon: '⚡',
+    tag: '速度与风控',
+    title: '晚高峰卡顿、降速与 429 限流',
+    desc: '区分本地规则问题与运营商晚高峰拥堵，解决 ChatGPT 429 频发、UDP QOS 限速与高倍率误选。',
+    href: '/troubleshooting/slow-speed-congestion/',
+  },
+  {
+    icon: '🛠️',
+    tag: '客户端内核',
+    title: '内核启动失败、端口占用与 TUN 异常',
+    desc: '解决杀毒软件误杀 mihomo、address already in use 端口冲突、Service Mode 服务安装与 Mac 拦截。',
+    href: '/troubleshooting/client-core-errors/',
+  },
+];
+
+const errorCodes = [
+  {
+    code: 'Timeout / 节点全红',
+    category: 'node',
+    catLabel: '节点与连接',
+    meaning: '本地时钟偏差超 90 秒、入口 IP 已变更未更新订阅、套餐到期或宽带拦截。',
+    fix: '同步系统时间 → 手动更新订阅 → 切手机热点交叉测试。',
+    href: '/troubleshooting/nodes-timeout/',
+  },
+  {
+    code: 'HTTP 401 / 403 / 404',
+    category: 'sub',
+    catLabel: '订阅与 HTTP',
+    meaning: '订阅链接中的 Token 已重置、链接复制缺字，或机场订阅域名已更换。',
+    fix: '登录机场最新官网重新复制 Clash 订阅，注意去除首尾空格。',
+    href: '/troubleshooting/subscription-update-failed/',
+  },
+  {
+    code: 'HTTP 429 Too Many Requests',
+    category: 'node',
+    catLabel: '节点与连接',
+    meaning: '当前节点共享出口 IP 访问目标网站（如 ChatGPT/Google）频率过高触发限流。',
+    fix: '手动切换至编号靠后的冷门地区节点（如新加坡/日本/美西）。',
+    href: '/troubleshooting/slow-speed-congestion/',
+  },
+  {
+    code: 'YAML parse error / unsupported proxy',
+    category: 'sub',
+    catLabel: '订阅与 HTTP',
+    meaning: '客户端内核过旧不认 VLESS/Hysteria2，或把 Base64 通用链接当 YAML 导入。',
+    fix: '更换内置 Mihomo 内核的 Clash Verge Rev / FlClash，并核对订阅格式。',
+    href: '/troubleshooting/subscription-update-failed/',
+  },
+  {
+    code: 'ERR_PROXY_CONNECTION_FAILED',
+    category: 'core',
+    catLabel: '内核与系统',
+    meaning: '浏览器仍指向 127.0.0.1:7897 代理端口，但 Clash 已退出或内核未启动。',
+    fix: '重新启动 Clash，或去系统网络设置手动关闭「使用代理服务器」。',
+    href: '/troubleshooting/connection-failed/',
+  },
+  {
+    code: 'bind: address already in use',
+    category: 'core',
+    catLabel: '内核与系统',
+    meaning: '默认混合端口被其他代理软件（如 v2rayN/旧版 Clash）或残留进程占用了。',
+    fix: '关闭冲突软件，或在设置里把混合端口改成 17897 等空闲端口后重启。',
+    href: '/troubleshooting/client-core-errors/',
+  },
+  {
+    code: 'EOF / TLS handshake timeout',
+    category: 'node',
+    catLabel: '节点与连接',
+    meaning: 'TLS 加密握手被当前 Wi-Fi/校园网干扰，或目标节点正在维护。',
+    fix: '换手机热点或切换同机场其他入口/协议节点测试。',
+    href: '/troubleshooting/nodes-timeout/',
+  },
+  {
+    code: 'Ping 返回 198.18.x.x',
+    category: 'core',
+    catLabel: '内核与系统',
+    meaning: '这是 Clash Fake-IP 模式的正常虚拟占位 IP，不是中毒或劫持。',
+    fix: '无需关闭；若个别内网/NAS 受影响，将其域名加入 fake-ip-filter 即可。',
+    href: '/troubleshooting/dns-issues/',
+  },
+];
+
+const faqs = [
+  {
+    q: '遇到 Clash 突然连不上，最先应该排查哪三件事？',
+    a: '按耗时从短到长：① 检查本地电脑/手机系统时间是否准确（误差超 90 秒必挂）；② 在客户端「订阅」页点一次刷新，拉取机场最新入口 IP；③ 确认套餐未到期且「代理」模式在 Rule（规则）而非 Direct（直连）。这三步能解决 70% 以上的突发断连。',
+  },
+  {
+    q: '怎么一眼判断是“我本地电脑/网络坏了”还是“机场服务器挂了”？',
+    a: '最快的隔离法是「换网 + 换设备」：把电脑连到手机 5G 热点测一次，或者用手机客户端导同一条订阅测一次。如果手机 5G 正常只有家里 Wi-Fi 不行，说明是本地宽带或路由器 DNS 问题；如果手机 5G 和 Wi-Fi 全红，大概率是订阅需更新或机场侧维护。',
+  },
+  {
+    q: '关掉 Clash 后整个电脑连国内网页都打不开了怎么办？',
+    a: '这是异常强退导致操作系统代理开关没有自动还原。Windows 打开「设置 → 网络和 Internet → 代理」关闭手动代理服务器（或用下方一键命令）；macOS 打开「系统设置 → 网络 → 代理」取消勾选网页代理即可 3 秒恢复。',
+  },
+  {
+    q: '为什么浏览器能上外网，但终端 Git / npm / pip 或游戏连不上？',
+    a: '因为终端和多数游戏不读取操作系统的 HTTP 代理设置。解决方法是在 Clash Verge Rev 设置中先安装「服务模式（Service Mode）」，再打开「TUN 虚拟网卡模式」，或在终端手动导出 http_proxy/https_proxy 环境变量。',
+  },
+  {
+    q: '如果排查完本地全部正常，但机场还是反复超时失联怎么办？',
+    a: '先去机场官网公告或通知频道确认是否在维护；如果长期高频抽风，建议遵循老玩家的「双订阅防失联」做法——保留一份高性价比主力（如光年梯/极连云），再备一条 15 元轻量月付备线，主力维护时在 Clash 配置列表里点一下卡片 3 秒切换。',
+  },
+  {
+    q: '旧版 Clash for Windows 报错 unsupported proxy type 还能修吗？',
+    a: '修不了，因为原版 Clash 内核早已归档停更，无法识别 VLESS Reality、Hysteria2 等新协议。直接卸载旧版，换装内置 Mihomo 内核的 Clash Verge Rev（电脑）或 FlClash（全平台）即可彻底根治。',
+  },
+];
+
+const schemas = [
+  buildBreadcrumbSchema(breadcrumbs),
+  buildFaqSchema(faqs),
+].filter(Boolean) as Record<string, unknown>[];
 ---
 
 <BaseLayout
-  title="Clash 故障排查中心｜无法连接、订阅失败、节点超时与 DNS 修复"
-  description="结构化排查 Clash 使用过程中的常见报错：覆盖开启后无法上网、订阅导入/更新失败、节点全红超时与 DNS/局域网异常。"
-  keywords={['Clash 连接失败', 'Clash 订阅更新失败', 'Clash 节点超时', 'Clash 故障排查']}
-  schemas={[buildBreadcrumbSchema(breadcrumbs)]}
+  title="Clash 与机场报错解决中心｜节点超时、订阅失败、连不上网一站排查"
+  description="一站式 Clash 与机场故障排查中心：提供 30 秒互动症状分诊、6 大核心报错场景入口、报错代码速查词典、分系统急救命令与黄金 5 分钟自查清单。"
+  keywords={['Clash 故障排查', '机场超时报错解决中心', 'Clash 节点超时', 'Clash 订阅更新失败', 'Clash 连接失败']}
+  schemas={schemas}
 >
-  <div class="container section-sm" data-pagefind-body>
-    <Breadcrumb items={breadcrumbs} />
-    <span class="section-eyebrow">Diagnostic Center</span>
-    <h1 class="section-title" style="font-size:clamp(1.75rem,3vw,2.4rem);">Clash 常见故障诊断与排障中心</h1>
-    <p class="section-desc" style="margin-bottom:1.75rem;">
-      选择你当前遇到的现象，直接跳转到对应 5 步快速修复方案。
-    </p>
+  <!-- Hero & 实时报错搜索 -->
+  <section class="err-hero">
+    <div class="container">
+      <Breadcrumb items={breadcrumbs} />
+      <span class="section-eyebrow">Diagnostic Hub · 一站式报错解决中心</span>
+      <h1 class="section-title" style="font-size:clamp(1.8rem,3.4vw,2.55rem);margin-top:0.35rem;">
+        Clash 与机场报错解决中心
+      </h1>
+      <p class="section-desc" style="margin-bottom:1.2rem;">
+        节点全红 Timeout、订阅导入失败、连上代理打不开网页、晚高峰卡顿或内核报错——先用下方互动分诊台 30 秒定位根因，再按步骤直接修复。
+      </p>
 
-    <!-- 互动症状诊断向导 -->
-    <div class="card" style="margin-bottom:2rem;background:var(--bg-hero-grad);">
-      <h2 style="margin:0 0 0.75rem;font-size:1.15rem;">🩺 快速症状定位（点击你遇到的情况）</h2>
-      <div style="display:flex;flex-wrap:wrap;gap:0.55rem;">
-        <a href="/troubleshooting/connection-failed/" class="btn btn-secondary btn-sm">开了代理所有网页都打不开</a>
-        <a href="/troubleshooting/subscription-update-failed/" class="btn btn-secondary btn-sm">订阅导入/更新报错或 Timeout</a>
-        <a href="/troubleshooting/nodes-timeout/" class="btn btn-secondary btn-sm">测速全部节点显示 Timeout</a>
-        <a href="/troubleshooting/dns-issues/" class="btn btn-secondary btn-sm">国内网站变慢或 NAS 打不开</a>
+      <div class="err-meta-strip">
+        <span class="badge badge-blue">覆盖 6 大高频故障场景</span>
+        <span class="badge badge-cyan">含 8 类报错代码速查</span>
+        <span class="badge badge-emerald">最近更新：2026-12-01</span>
+      </div>
+
+      <div class="err-search-box">
+        <input
+          type="search"
+          id="err-quick-search"
+          placeholder="输入报错关键词即时筛选（例如：Timeout、403、429、YAML、TUN、DNS、端口、断网）..."
+          aria-label="筛选报错代码与排查场景"
+        />
+        <span id="err-search-count" class="err-search-count">实时过滤下方词典</span>
       </div>
     </div>
+  </section>
 
-    <div class="grid grid-2">
-      {items.map((post) => (
-        <a href={`/troubleshooting/${post.id}/`} class="card card-interactive">
-          <span class="badge badge-rose">{post.data.subcategory || '故障排查'}</span>
-          <h2 class="card-title" style="margin-top:0.55rem;">{post.data.title}</h2>
-          <p class="card-desc">{post.data.description}</p>
-        </a>
-      ))}
-    </div>
+  <div class="container section-sm" data-pagefind-body>
+    <!-- 模块 1：30 秒互动症状分诊台 -->
+    <section class="card triage-box" aria-labelledby="triage-heading">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:1.1rem;">
+        <div>
+          <span class="badge badge-rose">第 1 步 · 快速分诊</span>
+          <h2 id="triage-heading" style="margin:0.4rem 0 0;font-size:1.32rem;">你现在遇到的是哪种情况？（点击症状标签立即看解法）</h2>
+        </div>
+        <span style="font-size:0.83rem;color:var(--text-muted);">无需跳转即可展开直达解法</span>
+      </div>
+
+      <div class="triage-list">
+        {triageQuestions.map((tq) => (
+          <div class="triage-row" data-triage-id={tq.id}>
+            <div class="triage-q">
+              <span class="triage-num">{tq.num}</span>
+              <strong>{tq.question}</strong>
+            </div>
+            <div class="triage-chips">
+              {tq.chips.map((chip, idx) => (
+                <button
+                  type="button"
+                  class="triage-chip"
+                  data-answer={chip.answer}
+                  data-href={chip.href}
+                  data-link-text={chip.linkText}
+                  data-row={tq.id}
+                  aria-expanded="false"
+                  data-idx={idx}
+                >
+                  {chip.label}
+                </button>
+              ))}
+            </div>
+            <div class="triage-inline-answer" id={`ans-${tq.id}`} hidden></div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- 模块 2：6 大高频故障场景 3x2 导航卡片 -->
+    <section style="margin-top:2.75rem;" aria-labelledby="scenarios-heading">
+      <div class="section-header" style="margin-bottom:1.25rem;">
+        <div>
+          <span class="section-eyebrow">6 Core Scenarios</span>
+          <h2 id="scenarios-heading" class="section-title">按故障场景进入深度排查指南</h2>
+        </div>
+      </div>
+
+      <div class="grid grid-3">
+        {scenarioCards.map((card) => (
+          <a href={card.href} class="card card-interactive scenario-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.7rem;">
+              <span class="scenario-icon" aria-hidden="true">{card.icon}</span>
+              <span class="badge badge-neutral">{card.tag}</span>
+            </div>
+            <h3 class="card-title">{card.title}</h3>
+            <p class="card-desc" style="margin-bottom:0.9rem;">{card.desc}</p>
+            <span class="scenario-cta">查看完整排查步骤 →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- 模块 3：报错代码与日志关键词速查词典 -->
+    <section style="margin-top:3rem;" aria-labelledby="dict-heading">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:1rem;margin-bottom:1rem;">
+        <div>
+          <span class="section-eyebrow">Error Code Dictionary</span>
+          <h2 id="dict-heading" class="section-title">高频报错代码与日志关键词速查</h2>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.45rem;" role="group" aria-label="按类别筛选报错">
+          <button type="button" class="btn btn-sm btn-primary err-cat-btn" data-cat="all">全部报错</button>
+          <button type="button" class="btn btn-sm btn-secondary err-cat-btn" data-cat="node">节点与连接</button>
+          <button type="button" class="btn btn-sm btn-secondary err-cat-btn" data-cat="sub">订阅与 HTTP</button>
+          <button type="button" class="btn btn-sm btn-secondary err-cat-btn" data-cat="core">内核与系统</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>报错提示 / 日志关键词</th>
+              <th>分类</th>
+              <th>大白话原因</th>
+              <th>最快修复动作</th>
+              <th>详细指南</th>
+            </tr>
+          </thead>
+          <tbody id="err-dict-tbody">
+            {errorCodes.map((e) => (
+              <tr
+                data-cat={e.category}
+                data-hay={`${e.code} ${e.catLabel} ${e.meaning} ${e.fix}`.toLowerCase()}
+              >
+                <td><code style="font-weight:700;color:var(--brand-rose);">{e.code}</code></td>
+                <td><span class="badge badge-neutral">{e.catLabel}</span></td>
+                <td>{e.meaning}</td>
+                <td><strong>{e.fix}</strong></td>
+                <td><a href={e.href}>详情 →</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 模块 4：分系统一键复制急救命令 + 黄金 5 分钟勾选清单 -->
+    <section class="grid grid-2" style="margin-top:2.75rem;align-items:start;">
+      <!-- 左侧：分系统急救命令 -->
+      <div class="card">
+        <span class="badge badge-cyan">分系统速修工具</span>
+        <h2 style="margin:0.5rem 0 0.35rem;font-size:1.22rem;">常用急救命令（一键复制）</h2>
+        <p class="card-desc" style="margin-bottom:1rem;">退出后断网、DNS 缓存卡死或 Mac 提示已损坏时，直接复制执行。</p>
+
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:1rem;" role="tablist">
+          <button type="button" class="btn btn-sm btn-primary os-fix-tab" data-os="win">Windows</button>
+          <button type="button" class="btn btn-sm btn-secondary os-fix-tab" data-os="mac">macOS</button>
+          <button type="button" class="btn btn-sm btn-secondary os-fix-tab" data-os="mobile">Android / iOS</button>
+        </div>
+
+        <div id="os-fix-panel" class="os-fix-panel">
+          <div class="fix-cmd-item">
+            <div class="fix-cmd-head">
+              <strong>1. 刷新 Windows DNS 缓存</strong>
+              <button type="button" class="btn btn-secondary btn-sm copy-cmd-btn" data-cmd="ipconfig /flushdns">复制</button>
+            </div>
+            <code>ipconfig /flushdns</code>
+          </div>
+          <div class="fix-cmd-item">
+            <div class="fix-cmd-head">
+              <strong>2. 强退断网时一键关闭 Windows 系统代理</strong>
+              <button type="button" class="btn btn-secondary btn-sm copy-cmd-btn" data-cmd='Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings" -Name ProxyEnable -Value 0'>复制</button>
+            </div>
+            <code>Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings" -Name ProxyEnable -Value 0</code>
+          </div>
+          <div class="fix-cmd-item">
+            <div class="fix-cmd-head">
+              <strong>3. 排查 7897 端口是否被其他软件占用</strong>
+              <button type="button" class="btn btn-secondary btn-sm copy-cmd-btn" data-cmd="netstat -ano | findstr :7897">复制</button>
+            </div>
+            <code>netstat -ano | findstr :7897</code>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧：黄金 5 分钟可勾选自查清单 -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+          <span class="badge badge-emerald">通用排查流程</span>
+          <span id="checklist-progress" style="font-size:0.84rem;font-weight:700;color:var(--brand-primary);">已完成 0 / 5</span>
+        </div>
+        <h2 style="margin:0.5rem 0 0.35rem;font-size:1.22rem;">不知道从哪下手？按这 5 步逐项打勾</h2>
+        <p class="card-desc" style="margin-bottom:1rem;">从最省时间的本地检查开始，一步步排除本地网络与机场侧原因。</p>
+
+        <div class="checklist-items">
+          <label class="check-row">
+            <input type="checkbox" class="diag-check" />
+            <span><strong>1. 确认本地宽带正常</strong>：关闭代理后能正常打开国内网页，或切换手机 5G 热点做对照。</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" class="diag-check" />
+            <span><strong>2. 核对系统时钟</strong>：开启系统自动时间同步，确保与北京时间误差不超过 60 秒。</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" class="diag-check" />
+            <span><strong>3. 确认配置已激活并刷新订阅</strong>：单击配置卡片使其高亮，点击刷新拉取最新节点，检查剩余流量。</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" class="diag-check" />
+            <span><strong>4. 核对规则模式与端口冲突</strong>：确保在 Rule（规则）模式，退出其他代理软件与浏览器代理扩展。</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" class="diag-check" />
+            <span><strong>5. 排除机场侧维护或跑路</strong>：若换网、换设备依然全红且官网打不开，启用备用订阅应急。</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模块 5：防失联应急方案（衔接站内 6 大真实主推品牌前 3 名） -->
+    <section class="card emergency-box" style="margin-top:2.75rem;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.85rem;">
+        <div>
+          <span class="badge badge-amber">防失联容灾建议</span>
+          <h2 style="margin:0.45rem 0 0.25rem;font-size:1.28rem;">本地全排除了还是连不上？老玩家都会配一套「备用订阅」</h2>
+          <p class="card-desc">如果主力机场正在维护或晚高峰大面积超时，可以在 Clash 客户端里多导入一份月付订阅，3 秒单击卡片切换不断网。</p>
+        </div>
+        <a href="/reviews/" class="btn btn-secondary btn-sm">查看 6 大机场完整排名 →</a>
+      </div>
+
+      <div class="grid grid-3" style="margin-top:1rem;">
+        {topBrands.map((b) => {
+          const plan = b.plans[0];
+          return (
+            <div class="emergency-brand">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+                <strong>#{b.rank} {b.name}</strong>
+                <span class="badge badge-emerald">码：{b.couponCode}</span>
+              </div>
+              <p style="margin:0.35rem 0 0.75rem;font-size:0.84rem;color:var(--text-secondary);">
+                折前 ¥{plan?.priceCny}/月 · {plan?.trafficGb}GB（{b.scenarios[0]}）
+              </p>
+              <div style="display:flex;gap:0.45rem;">
+                <a href={`/reviews/${b.slug}/`} class="btn btn-secondary btn-sm" style="flex:1;">看测评</a>
+                {b.affiliateUrl && (
+                  <a href={b.affiliateUrl} target="_blank" rel={PROMOTION_CONFIG.affiliateRel} class="btn btn-primary btn-sm">
+                    直达官网 ↗
+                  </a>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <p style="margin:0.85rem 0 0;font-size:0.78rem;color:var(--text-muted);">
+        推广披露：以上为本站合作推荐品牌，均建议先按月付配合优惠码实测自家宽带。详见 <a href="/affiliate-disclosure/">推广披露声明</a>。
+      </p>
+    </section>
+
+    <!-- 模块 6：全部排障文章列表 -->
+    <section style="margin-top:2.75rem;">
+      <h2 style="font-size:1.3rem;margin:0 0 1rem;">全部故障排查深度文档（共 {items.length} 篇）</h2>
+      <div class="grid grid-2">
+        {items.map((post) => (
+          <a href={`/troubleshooting/${post.id}/`} class="card card-interactive">
+            <span class="badge badge-rose">{post.data.subcategory || '故障排查'}</span>
+            <h3 class="card-title" style="margin-top:0.55rem;">{post.data.title}</h3>
+            <p class="card-desc">{post.data.description}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- 模块 7：高频排障 FAQ -->
+    <section style="margin-top:2.75rem;" aria-labelledby="err-faq-heading">
+      <h2 id="err-faq-heading" style="font-size:1.35rem;margin-bottom:0.9rem;">故障排查高频问答（FAQ）</h2>
+      <div class="faq-list">
+        {faqs.map((f) => (
+          <details class="faq-item">
+            <summary>{f.q}</summary>
+            <div class="faq-body">{f.a}</div>
+          </details>
+        ))}
+      </div>
+    </section>
   </div>
 </BaseLayout>
+
+<style>
+  .err-hero {
+    background: var(--bg-hero-grad);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 2.25rem 0 2.5rem;
+  }
+  .err-meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .err-search-box {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 680px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    padding: 0.45rem 0.9rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .err-search-box input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.94rem;
+    padding: 0.4rem 0;
+    min-width: 0;
+  }
+  .err-search-box input:focus {
+    outline: none;
+  }
+  .err-search-count {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .triage-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+  .triage-row {
+    padding: 1rem 1.15rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-muted);
+    border: 1px solid var(--border-subtle);
+  }
+  .triage-q {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 0.7rem;
+    font-size: 0.98rem;
+  }
+  .triage-num {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 0.15rem 0.5rem;
+    border-radius: 6px;
+    background: var(--brand-primary-soft);
+    color: var(--brand-primary);
+    flex-shrink: 0;
+  }
+  .triage-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .triage-chip {
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.42rem 0.9rem;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+  }
+  .triage-chip:hover,
+  .triage-chip.active {
+    border-color: var(--brand-primary);
+    background: var(--brand-primary);
+    color: #ffffff;
+  }
+  .triage-inline-answer {
+    margin-top: 0.85rem;
+    padding: 0.9rem 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    border: 1px solid var(--brand-primary);
+    border-left: 4px solid var(--brand-primary);
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+  .scenario-icon {
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+  .scenario-cta {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--brand-primary);
+  }
+  .os-fix-panel {
+    display: grid;
+    gap: 0.85rem;
+  }
+  .fix-cmd-item {
+    padding: 0.8rem 0.95rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-muted);
+    border: 1px solid var(--border-subtle);
+  }
+  .fix-cmd-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+    font-size: 0.86rem;
+  }
+  .fix-cmd-item code {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--brand-primary);
+    word-break: break-all;
+  }
+  .checklist-items {
+    display: grid;
+    gap: 0.7rem;
+  }
+  .check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.7rem 0.85rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-muted);
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .check-row input {
+    margin-top: 0.25rem;
+    accent-color: var(--brand-emerald);
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+  .emergency-box {
+    background: linear-gradient(135deg, var(--brand-amber-soft), transparent 55%), var(--bg-surface);
+  }
+  .emergency-brand {
+    padding: 0.95rem 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    // 1. Interactive Triage Chips
+    document.querySelectorAll('.triage-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const rowId = btn.getAttribute('data-row');
+        const box = document.getElementById('ans-' + rowId);
+        if (!box) return;
+        const alreadyActive = btn.classList.contains('active');
+        document.querySelectorAll(`.triage-chip[data-row="${rowId}"]`).forEach((b) => {
+          b.classList.remove('active');
+          b.setAttribute('aria-expanded', 'false');
+        });
+        if (alreadyActive) {
+          box.setAttribute('hidden', '');
+          return;
+        }
+        btn.classList.add('active');
+        btn.setAttribute('aria-expanded', 'true');
+        const answer = btn.getAttribute('data-answer') || '';
+        const href = btn.getAttribute('data-href') || '#';
+        const linkText = btn.getAttribute('data-link-text') || '查看详细步骤 →';
+        box.innerHTML = `<p style="margin:0 0 0.55rem;color:var(--text-primary);">${answer}</p><a href="${href}" style="font-weight:700;">${linkText}</a>`;
+        box.removeAttribute('hidden');
+      });
+    });
+
+    // 2. Error Code Search + Category Filter
+    const searchInput = document.getElementById('err-quick-search');
+    const searchCount = document.getElementById('err-search-count');
+    const catBtns = document.querySelectorAll('.err-cat-btn');
+    const rows = document.querySelectorAll('#err-dict-tbody tr');
+    let activeCat = 'all';
+
+    function filterDict() {
+      const q = (searchInput?.value || '').trim().toLowerCase();
+      let shown = 0;
+      rows.forEach((r) => {
+        const cat = r.getAttribute('data-cat') || '';
+        const hay = r.getAttribute('data-hay') || '';
+        const match = (activeCat === 'all' || cat === activeCat) && (!q || hay.includes(q));
+        r.style.display = match ? '' : 'none';
+        if (match) shown++;
+      });
+      if (searchCount) {
+        searchCount.textContent = q ? `匹配 ${shown} 条报错` : '实时过滤下方词典';
+      }
+    }
+
+    if (searchInput) searchInput.addEventListener('input', filterDict);
+    catBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCat = btn.getAttribute('data-cat') || 'all';
+        catBtns.forEach((b) => {
+          b.classList.remove('btn-primary');
+          b.classList.add('btn-secondary');
+        });
+        btn.classList.remove('btn-secondary');
+        btn.classList.add('btn-primary');
+        filterDict();
+      });
+    });
+
+    // 3. OS Quick-Fix Command Tabs & Copy
+    const osCommands = {
+      win: [
+        { title: '1. 刷新 Windows DNS 缓存', cmd: 'ipconfig /flushdns' },
+        { title: '2. 强退断网时一键关闭 Windows 系统代理', cmd: 'Set-ItemProperty -Path "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings" -Name ProxyEnable -Value 0' },
+        { title: '3. 排查 7897 端口是否被其他软件占用', cmd: 'netstat -ano | findstr :7897' },
+      ],
+      mac: [
+        { title: '1. 解决 Clash Verge 提示“已损坏无法打开”', cmd: 'sudo xattr -cr "/Applications/Clash Verge.app"' },
+        { title: '2. 刷新 macOS 系统 DNS 缓存', cmd: 'sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder' },
+        { title: '3. 终端快速清理 Wi-Fi 残留系统代理', cmd: 'networksetup -setwebproxystate Wi-Fi off && networksetup -setsecurewebproxystate Wi-Fi off' },
+      ],
+      mobile: [
+        { title: '1. Android 锁屏断连修复路径', cmd: '手机设置 → 应用管理 → FlClash/CMFA → 电池优化设为「无限制」并允许后台自启' },
+        { title: '2. iOS 小火箭（Shadowrocket）推荐路由设置', cmd: '全局路由设为「配置」，测速方法改为「CONNECT」，并关闭系统 iCloud 专用代理' },
+        { title: '3. 手机端通用隔离测试法', cmd: '关闭 Wi-Fi 切换至 5G 移动数据，刷新订阅后重新测速节点' },
+      ],
+    };
+
+    const panel = document.getElementById('os-fix-panel');
+    function bindCopyButtons() {
+      document.querySelectorAll('.copy-cmd-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const cmd = btn.getAttribute('data-cmd') || '';
+          try {
+            await navigator.clipboard.writeText(cmd);
+            btn.textContent = '已复制 ✓';
+            setTimeout(() => (btn.textContent = '复制'), 1600);
+          } catch {}
+        });
+      });
+    }
+    bindCopyButtons();
+
+    document.querySelectorAll('.os-fix-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const os = tab.getAttribute('data-os') || 'win';
+        document.querySelectorAll('.os-fix-tab').forEach((t) => {
+          t.classList.remove('btn-primary');
+          t.classList.add('btn-secondary');
+        });
+        tab.classList.remove('btn-secondary');
+        tab.classList.add('btn-primary');
+        if (!panel || !osCommands[os]) return;
+        panel.innerHTML = osCommands[os]
+          .map(
+            (item) => `
+          <div class="fix-cmd-item">
+            <div class="fix-cmd-head">
+              <strong>${item.title}</strong>
+              <button type="button" class="btn btn-secondary btn-sm copy-cmd-btn" data-cmd='${item.cmd.replace(/'/g, '&#39;')}'>复制</button>
+            </div>
+            <code>${item.cmd}</code>
+          </div>`
+          )
+          .join('');
+        bindCopyButtons();
+      });
+    });
+
+    // 4. Interactive 5-Step Checklist Counter
+    const checks = document.querySelectorAll('.diag-check');
+    const prog = document.getElementById('checklist-progress');
+    checks.forEach((c) => {
+      c.addEventListener('change', () => {
+        const done = Array.from(checks).filter((x) => x.checked).length;
+        if (prog) prog.textContent = `已完成 ${done} / ${checks.length}`;
+      });
+    });
+  })();
+</script>
