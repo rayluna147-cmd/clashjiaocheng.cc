@@ -24,7 +24,16 @@ function getArgValue(flag) {
   return args[idx + 1];
 }
 
-const key = getArgValue('--key') || process.env.INDEXNOW_KEY || '';
+function detectPublicKey() {
+  const pubDir = path.resolve(process.cwd(), 'public');
+  if (!fs.existsSync(pubDir)) return '';
+  const files = fs.readdirSync(pubDir);
+  const match = files.find((f) => /^[0-9a-f]{32}\.txt$/i.test(f));
+  if (!match) return '';
+  return fs.readFileSync(path.join(pubDir, match), 'utf-8').trim();
+}
+
+const key = getArgValue('--key') || process.env.INDEXNOW_KEY || detectPublicKey();
 const urlsIdx = args.indexOf('--urls');
 let inputUrls = [];
 

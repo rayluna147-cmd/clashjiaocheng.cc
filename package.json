@@ -10,6 +10,8 @@
     "build:astro": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "indexnow": "node scripts/indexnow/submit-indexnow.mjs --from-sitemap",
+    "indexnow:url": "node scripts/indexnow/submit-indexnow.mjs",
     "indexnow:dry": "node scripts/indexnow/submit-indexnow.mjs --dry-run"
   },
   "dependencies": {
