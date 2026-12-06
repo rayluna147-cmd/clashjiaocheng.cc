@@ -6,7 +6,7 @@ import { LEARNING_PATH } from '@data/navigation';
 import { CLIENTS } from '@data/clients/clients';
 import { getSortedBrands, hasRealBrandData } from '@data/brands/brands';
 import { PROMOTION_CONFIG } from '@data/promotions';
-import { buildWebSiteSchema } from '@utils/schema';
+import { buildFaqSchema, buildWebSiteSchema } from '@utils/schema';
 
 const guides = (await getCollection('guides', ({ data }) => !data.draft)).sort(
   (a, b) => a.data.order - b.data.order
@@ -44,29 +44,48 @@ const platforms = [
   { name: 'Linux', desc: 'Mihomo 内核 / Verge Rev / FlClash', href: '/clients/mihomo/', tag: '开发运维' },
   { name: 'OpenWrt 路由器', desc: 'OpenClash 全屋透明代理', href: '/clients/openclash/', tag: '软路由' },
 ];
+const homeFaqs = [
+  {
+    q: '2026年选择稳定机场和性价比机场最该看哪些指标？',
+    a: '建议重点核对四项：一是每 100GB 折合流量单价与是否支持月付试错；二是晚高峰（20:00–23:30）实际连通性与丢包表现；三是是否原生支持 Clash / Mihomo YAML 订阅与小火箭通用订阅；四是是否有清晰的维护公告与备用方案。',
+  },
+  {
+    q: '新手第一次买机场，选月付、年付还是不限时套餐？',
+    a: '首次使用任何机场品牌，一律建议先按月付配合优惠码实测 1 个月，确认自家宽带（电信/联通/移动）晚高峰满意后再考虑续费；轻度低频或防失联备用可搭配 15 元轻量月付或不限时套餐。',
+  },
+  {
+    q: '一份机场订阅可以同时在 Clash 和 iPhone 小火箭上使用吗？',
+    a: '可以。只要套餐允许相应设备数并发，同一份支持 Clash 与通用格式的机场订阅可以同时导入电脑 Clash Verge Rev、安卓 FlClash 与 iOS Shadowrocket（小火箭）/ Stash 中使用。',
+  },
+];
+
+const homeSchemas = [
+  buildWebSiteSchema(),
+  buildFaqSchema(homeFaqs),
+].filter(Boolean) as Record<string, unknown>[];
 ---
 
 <BaseLayout
   title={SITE.defaultTitle}
   description={SITE.defaultDescription}
-  keywords={['Clash 教程', 'Clash 使用教程', 'Clash Verge Rev', 'Clash 下载', 'Clash 订阅', 'Clash 机场推荐']}
-  schemas={[buildWebSiteSchema()]}
+  keywords={['机场推荐', '2026机场推荐', '稳定机场', '性价比机场', '机场评测', '机场套餐对比', 'Clash 教程']}
+  schemas={homeSchemas}
 >
-  <!-- 第一屏：品牌与教程搜索中心 -->
+  <!-- 第一屏：机场推荐与知识检索中心 -->
   <section class="hero-section">
     <div class="container hero-grid">
       <div class="hero-copy">
-        <span class="section-eyebrow">Clash Academy · 2026 中文教程学院</span>
-        <h1 class="hero-title">Clash 中文使用教程与机场指南</h1>
+        <span class="section-eyebrow">2026 机场推荐指南 · Clash Academy</span>
+        <h1 class="hero-title">机场推荐：2026稳定机场、性价比机场与选择指南</h1>
         <p class="hero-subtitle">
-          从零基础认识 Mihomo 内核与现代客户端，到订阅导入、YAML 分流、故障排查与透明机场套餐对比，帮助你在 Windows、macOS、Android、iOS 与软路由上高效上手。
+          本站提供2026机场推荐与机场品牌评测、稳定机场选择标准、性价比机场套餐对比与线路类型分析（BGP / IPLC / IEPL），同时覆盖 Clash Verge Rev、FlClash、小火箭等全平台客户端兼容知识与订阅配置教程。
         </p>
 
         <form action="/search/" method="get" class="hero-search" role="search">
           <input
             type="search"
             name="q"
-            placeholder="搜索教程、客户端、报错或术语（如：Verge Rev、TUN、订阅超时、IEPL）..."
+            placeholder="搜索机场评测、优惠码、客户端或报错（如：光年梯、Verge Rev、IEPL、超时）..."
             aria-label="站内搜索"
           />
           <button type="submit" class="btn btn-primary">搜索知识库</button>
@@ -80,9 +99,9 @@ const platforms = [
         </div>
 
         <div class="hero-ctas">
-          <a href="/guide/what-is-clash/" class="btn btn-primary">新手 5 分钟入门 →</a>
-          <a href="/download/" class="btn btn-secondary">全平台客户端下载</a>
-          <a href="/recommend/" class="btn btn-secondary">Clash 机场推荐</a>
+          <a href="/reviews/" class="btn btn-primary">查看 2026 机场排行榜 →</a>
+          <a href="/compare/" class="btn btn-secondary">套餐价格对比计算器</a>
+          <a href="/guide/what-is-clash/" class="btn btn-secondary">Clash 新手教程</a>
         </div>
       </div>
 
@@ -166,8 +185,8 @@ const platforms = [
       <div class="section-header">
         <div>
           <span class="section-eyebrow">Multi-Platform Clients</span>
-          <h2 class="section-title">全平台客户端下载与教程中心</h2>
-          <p class="section-desc">明确区分 Mihomo 代理内核、开源图形客户端与 iOS 兼容软件，所有下载均直指官方开源仓库或应用商店。</p>
+          <h2 class="section-title">Clash、小火箭与各平台客户端指南</h2>
+          <p class="section-desc">覆盖 Windows、macOS、Android、iOS、Linux 与软路由的客户端兼容知识，所有下载均直指官方开源仓库或应用商店。</p>
         </div>
         <a href="/clients/" class="btn btn-secondary btn-sm">对比全部 {CLIENTS.length} 款客户端 →</a>
       </div>
@@ -217,9 +236,9 @@ const platforms = [
     <div class="container">
       <div class="section-header">
         <div>
-          <span class="section-eyebrow">Core Knowledge Hub</span>
-          <h2 class="section-title">热门教程与订阅配置专题</h2>
-          <p class="section-desc">覆盖客户端上手、订阅导入更新、YAML 规则、TUN 模式与 DNS 防污染。</p>
+          <span class="section-eyebrow">Stability &amp; Value Guides</span>
+          <h2 class="section-title">如何判断机场的稳定性与性价比？</h2>
+          <p class="section-desc">从稳定机场选择标准、性价比机场算账方法，到订阅导入、YAML 分流、TUN 模式与 DNS 防污染。</p>
         </div>
         <div style="display:flex;gap:0.5rem;">
           <a href="/subscription/" class="btn btn-secondary btn-sm">订阅专题</a>
@@ -248,9 +267,9 @@ const platforms = [
     <div class="container">
       <div class="section-header">
         <div>
-          <span class="section-eyebrow">Airport Database</span>
-          <h2 class="section-title">支持 Clash 的机场推荐与品牌数据库</h2>
-          <p class="section-desc">统一口径整理品牌线路、客户端兼容性、计费周期与风险提示，推广关系透明披露。</p>
+          <span class="section-eyebrow">2026 Airport Recommendations</span>
+          <h2 class="section-title">2026机场推荐与品牌选择指南</h2>
+          <p class="section-desc">统一口径整理机场品牌评测、套餐价格、优惠码、客户端兼容性与风险提示，推广关系透明披露。</p>
         </div>
         <div style="display:flex;gap:0.5rem;">
           <a href="/brands/" class="btn btn-secondary btn-sm">全部品牌档案</a>
@@ -314,9 +333,9 @@ const platforms = [
     <div class="container">
       <div class="section-header">
         <div>
-          <span class="section-eyebrow">2026 Plan Ranking</span>
-          <h2 class="section-title">6 大 Clash 机场基础月付排名与优惠码速查</h2>
-          <p class="section-desc">按综合推荐顺序（第 1 名光年梯 → 第 6 名可信云）一目了然对比折前价格、每月流量与每 100GB 单价。</p>
+          <span class="section-eyebrow">Plan &amp; Traffic Comparison</span>
+          <h2 class="section-title">机场套餐价格与流量怎么比较？</h2>
+          <p class="section-desc">按综合推荐顺序（第 1 名光年梯 → 第 6 名可信云）对比折前月付价、每月流量额度与每 100GB 单价。</p>
         </div>
         <a href="/compare/" class="btn btn-secondary btn-sm">打开流量需求计算器 →</a>
       </div>
@@ -368,11 +387,20 @@ const platforms = [
     <div class="container">
       <div class="section-header">
         <div>
-          <span class="section-eyebrow">Troubleshooting Center</span>
-          <h2 class="section-title">Clash 常见故障快速诊断</h2>
-          <p class="section-desc">按报错症状快速定位原因，2 分钟恢复正常联网。</p>
+          <span class="section-eyebrow">FAQ &amp; Troubleshooting</span>
+          <h2 class="section-title">机场推荐常见问题与故障快速诊断</h2>
+          <p class="section-desc">解答稳定机场选择、多端兼容与高频断连超时排查，2 分钟定位并解决问题。</p>
         </div>
         <a href="/troubleshooting/" class="btn btn-secondary btn-sm">全部排障指南 →</a>
+      </div>
+
+      <div class="faq-list" style="margin-bottom:1.75rem;">
+        {homeFaqs.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <div class="faq-body">{item.a}</div>
+          </details>
+        ))}
       </div>
 
       <div class="grid grid-4">
@@ -392,9 +420,9 @@ const platforms = [
     <div class="container">
       <div class="section-header">
         <div>
-          <span class="section-eyebrow">Network Tech Wiki</span>
-          <h2 class="section-title">网络代理与线路技术百科</h2>
-          <p class="section-desc">结构化词条解释 BGP、IPLC/IEPL、DNS、TCP/UDP 与现代代理协议原理。</p>
+          <span class="section-eyebrow">Network Line Analysis</span>
+          <h2 class="section-title">不同机场线路有什么区别？（技术百科）</h2>
+          <p class="section-desc">深入解析 BGP、IPLC/IEPL 专线、DNS、TCP/UDP 与主流代理协议原理，帮你看懂线路宣传与真实差异。</p>
         </div>
         <a href="/wiki/" class="btn btn-secondary btn-sm">浏览全部词条 →</a>
       </div>

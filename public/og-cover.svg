@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="og-bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="55%" stop-color="#1E3A8A"/>
+      <stop offset="100%" stop-color="#0E7490"/>
+    </linearGradient>
+    <linearGradient id="og-badge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#og-bg)"/>
+  <circle cx="1040" cy="110" r="220" fill="#06B6D4" fill-opacity="0.14"/>
+  <circle cx="160" cy="560" r="240" fill="#2563EB" fill-opacity="0.18"/>
+  <rect x="76" y="74" width="64" height="64" rx="16" fill="url(#og-badge)"/>
+  <path d="M98 92H117L108 106H122L101 124L106 110H95L98 92Z" fill="#FFFFFF"/>
+  <text x="160" y="106" fill="#E0F2FE" font-size="24" font-weight="700" font-family="PingFang SC, Microsoft YaHei, sans-serif">Clash 教程 · clashjiaocheng.cc</text>
+  <text x="160" y="134" fill="#93C5FD" font-size="18" font-weight="600" font-family="system-ui, sans-serif">2026 Airport Recommendations &amp; Clash Academy</text>
+  <text x="76" y="268" fill="#FFFFFF" font-size="60" font-weight="800" font-family="PingFang SC, Microsoft YaHei, sans-serif">机场推荐：2026稳定机场、</text>
+  <text x="76" y="346" fill="#38BDF8" font-size="60" font-weight="800" font-family="PingFang SC, Microsoft YaHei, sans-serif">性价比机场与选择指南</text>
+  <text x="76" y="424" fill="#CBD5E1" font-size="26" font-weight="500" font-family="PingFang SC, Microsoft YaHei, sans-serif">品牌深度评测 · 套餐价格对比 · Clash / 小火箭全平台客户端教程</text>
+  <rect x="76" y="486" width="220" height="52" rx="26" fill="#10B981"/>
+  <text x="186" y="520" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="700" font-family="PingFang SC, Microsoft YaHei, sans-serif">6 大品牌实时榜单</text>
+  <rect x="316" y="486" width="250" height="52" rx="26" fill="#FFFFFF" fill-opacity="0.14" stroke="#93C5FD" stroke-opacity="0.5"/>
+  <text x="441" y="520" text-anchor="middle" fill="#F8FAFC" font-size="22" font-weight="600" font-family="PingFang SC, Microsoft YaHei, sans-serif">Clash / Mihomo 教程</text>
+</svg>
